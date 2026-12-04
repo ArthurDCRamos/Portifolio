@@ -1,12 +1,22 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // V1: Exportação estática para GitHub Pages
+  output: "export",
+  trailingSlash: true,
+
+  // Imagens sem depender do servidor Next.js
+  images: {
+    unoptimized: true,
+  },
+
+  // Mantido da configuração original
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+
+  // Configuração original do Turbopack
   turbopack: {
     rules: {
       "*.css": {
