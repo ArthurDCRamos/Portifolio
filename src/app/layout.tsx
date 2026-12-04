@@ -13,15 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Arthur D. Ramos | Portfolio",
+  title: {
+    default: "Arthur D. Ramos | Portfolio",
+    template: "%s | Arthur DC Ramos",
+  },
   description:
-    "Software development, engineering and visual design.",
+    "Portfólio pessoal de Arthur DC Ramos — desenvolvimento de software, engenharia e design.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
