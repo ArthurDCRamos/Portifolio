@@ -6,8 +6,13 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as THREE from "three";
 
 /* =========================================================
-   CORE / NEURAL ENTITY — v1.03
-   Dense four-layer neural sphere, animated signals and expanded bloom.
+   CORE / NEURAL ENTITY — v1.09
+   - Primary and secondary graph-node motion runs at 60% of its previous speed.
+   - Dissolving nodes fade by relative distance, with a 24% opacity floor.
+   - Connected graph lines use the same slowed motion; particle flow is unchanged.
+   - Eight connected subgraphs dissolve asynchronously into the core.
+   - Ember particles detach from moving graph vertices.
+   - Flow particles follow the animated stable edges.
 ========================================================= */
 
 const PALETTE = {
@@ -17,16 +22,40 @@ const PALETTE = {
   pale: "#F0D7A5",
 };
 
-const HDR_AMBER = new THREE.Color(2.25, 0.92, 0.28);
-const HDR_RED = new THREE.Color(1.65, 0.20, 0.075);
-const HDR_PALE = new THREE.Color(1.65, 1.15, 0.72);
+const HDR_AMBER = new THREE.Color(1.45, 0.58, 0.16);
+const HDR_RED = new THREE.Color(1.25, 0.15, 0.055);
+const HDR_PALE = new THREE.Color(1.20, 0.82, 0.48);
 
-const NODE_COUNT = 760;
-const EDGE_COUNT = 3200;
-const PARTICLE_COUNT = 800;
+const NODE_COUNT = 460;
+const EDGE_COUNT = 1850;
+const PARTICLE_COUNT = 2000;
+const DISSOLVE_GROUP_COUNT = 8;
+const EMBERS_PER_GROUP = 32;
+const DISSOLVE_CYCLE_SECONDS = 18;
+
+const NODE_MOTION_TIME_SCALE = 0.15;
+
+const MOVING_NODE_COUNT = NODE_COUNT;
+const PRIMARY_NODE_COUNT = 300;
+
+const CORE_TARGET = new THREE.Vector3(0, 0, 0);
+const CORE_PULL_STRENGTH = 0.92;
+const CORE_PULL_SPEED = 0.85;
+
+const DISSOLVE_CYCLE_GLSL = DISSOLVE_CYCLE_SECONDS.toFixed(1);
+
+function seeded(index: number): number {
+  const value = Math.sin(index * 127.1 + 311.7) * 43758.5453123;
+  return value - Math.floor(value);
+}
+
+/* =========================================================
+   SHADERS — ENERGY CORE
+========================================================= */
 
 const CORE_VERTEX_SHADER = /* glsl */ `
   uniform float uTime;
+
   varying vec3 vNormal;
   varying vec3 vViewPosition;
   varying vec3 vLocalPosition;
@@ -38,7 +67,10 @@ const CORE_VERTEX_SHADER = /* glsl */ `
                 * sin(position.y * 7.0 - uTime * 0.63);
     float waveB = sin(position.z * 12.0 + position.y * 4.0 + uTime * 0.38);
     float waveC = sin(position.x * 17.0 - position.z * 11.0 + uTime * 0.57);
-    float displacement = waveA * 0.024 + waveB * 0.016 + waveC * 0.008;
+
+    float displacement = waveA * 0.024
+                       + waveB * 0.016
+                       + waveC * 0.008;
 
     p += normal * displacement;
 
@@ -53,6 +85,7 @@ const CORE_VERTEX_SHADER = /* glsl */ `
 
 const CORE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
+
   varying vec3 vNormal;
   varying vec3 vViewPosition;
   varying vec3 vLocalPosition;
@@ -62,6 +95,7 @@ const CORE_FRAGMENT_SHADER = /* glsl */ `
     vec3 viewDirection = normalize(vViewPosition);
 
     float fresnel = pow(1.0 - abs(dot(normal, viewDirection)), 1.7);
+
     float bands = 0.5 + 0.5 * sin(
       vLocalPosition.y * 15.0 + uTime * 1.55
       + sin(vLocalPosition.x * 7.0 + uTime * 0.3)
@@ -78,8 +112,13 @@ const CORE_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+/* =========================================================
+   SHADERS — BACKGROUND AURA
+========================================================= */
+
 const AURA_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
+
   void main() {
     vUv = uv;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -107,37 +146,682 @@ const AURA_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+/* =========================================================
+   SHADERS — GRAPH LINES
+========================================================= */
+
+const GRAPH_LINE_VERTEX_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uDissolving;
+  uniform vec3 uCoreTarget;
+  uniform float uCorePullStrength;
+  uniform float uCorePullSpeed;
+
+  attribute float aOffset;
+  attribute float aSeed;
+  attribute float aAffected;
+  attribute float aCorePull;
+  attribute float aExtraGroup;
+  attribute float aMotionSpeed;
+  attribute float aMotionPhase;
+  attribute float aMotionAmplitude;
+
+  varying float vAlpha;
+
+  void main() {
+    float len = length(position);
+    vec3 radial = len > 0.0001 ? position / len : vec3(0.0, 1.0, 0.0);
+    vec3 upRef = abs(radial.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 tangent = normalize(cross(radial, upRef));
+    float motionTime = uTime * ${NODE_MOTION_TIME_SCALE.toFixed(2)};
+
+    // 1. Oscilação radial em relação à própria posição do vértice
+    float radialWave = (
+      sin(motionTime * aMotionSpeed + aMotionPhase)
+      + 0.35 * sin(motionTime * aMotionSpeed * 0.47 + aMotionPhase * 1.7)
+    ) * aMotionAmplitude;
+
+    // 2. Movimento relativo contínuo para os nós primários
+    float relWave = sin(motionTime * (aMotionSpeed * 0.85 + uCorePullSpeed * 0.25) + aMotionPhase * 1.3);
+    float relScale = aCorePull * uCorePullStrength;
+    vec3 relativeOffset = radial * (radialWave * (1.0 + relScale * 0.5))
+                        + tangent * (relWave * aMotionAmplitude * 0.35 * relScale);
+
+    // 3. Movimento alternativo clonado a ~20% da velocidade de puxada ao núcleo
+    float slowSpeed = uCorePullSpeed * 0.20;
+    float altCycle = sin(motionTime * slowSpeed + aMotionPhase)
+                   + 0.4 * cos(motionTime * (slowSpeed * 0.65) + aMotionPhase * 1.7);
+    vec3 altOffset = (tangent * altCycle + radial * (altCycle * 0.45))
+                   * (aMotionAmplitude * 0.65)
+                   * aExtraGroup;
+
+    vec3 p = position + relativeOffset + altOffset;
+
+    // 4. Dissolução dos 8 subgrafos
+    float phase = fract(uTime / ${DISSOLVE_CYCLE_GLSL} + aOffset);
+    float fadeOut = 1.0 - smoothstep(0.45, 0.72, phase);
+    float fadeIn = smoothstep(0.78, 0.96, phase);
+    float dissolveVisibility = clamp(fadeOut + fadeIn, 0.0, 1.0);
+
+    float pullIn = smoothstep(0.20, 0.56, phase)
+                 * (1.0 - smoothstep(0.68, 0.94, phase));
+    float dissolveAmount = pow(pullIn, 1.35) * aAffected * uDissolving;
+
+    p = mix(p, uCoreTarget, clamp(dissolveAmount * 0.92, 0.0, 0.96));
+
+    // 5. Proximidade do núcleo: 0.0 longe -> 1.0 perto
+    float distToCore = distance(p, uCoreTarget);
+    float nearFactor = 1.0 - smoothstep(0.55, 2.25, distToCore);
+    float proximityAlpha = mix(1.0, nearFactor, aExtraGroup);
+
+    float activeDissolve = uDissolving * aAffected;
+    float visibility = mix(1.0, dissolveVisibility, activeDissolve);
+
+    vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+    vAlpha = visibility * proximityAlpha * (0.80 + aSeed * 0.20);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const GRAPH_LINE_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying float vAlpha;
+
+  void main() {
+    gl_FragColor = vec4(uColor, vAlpha * uOpacity);
+  }
+`;
+
+/* =========================================================
+   SHADERS — GRAPH NODES
+========================================================= */
+
+const GRAPH_NODE_VERTEX_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uSize;
+  uniform float uOpacity;
+  uniform float uDissolving;
+  uniform vec3 uCoreTarget;
+  uniform float uCorePullStrength;
+  uniform float uCorePullSpeed;
+
+  attribute vec3 color;
+  attribute float aOffset;
+  attribute float aSeed;
+  attribute float aCorePull;
+  attribute float aExtraGroup;
+  attribute float aMotionSpeed;
+  attribute float aMotionPhase;
+  attribute float aMotionAmplitude;
+
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float len = length(position);
+    vec3 radial = len > 0.0001 ? position / len : vec3(0.0, 1.0, 0.0);
+    vec3 upRef = abs(radial.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 tangent = normalize(cross(radial, upRef));
+
+    // Desacelera apenas a movimentação dos nós e das linhas conectadas.
+    // O relógio do ciclo de dissolução continua usando uTime original.
+    float motionTime = uTime * ${NODE_MOTION_TIME_SCALE.toFixed(2)};
+
+    // 1. Oscilação radial
+    float radialWave = (
+      sin(motionTime * aMotionSpeed + aMotionPhase)
+      + 0.35 * sin(motionTime * aMotionSpeed * 0.47 + aMotionPhase * 1.7)
+    ) * aMotionAmplitude;
+
+    // 2. Movimento relativo dos nós primários
+    float relWave = sin(
+      motionTime * (aMotionSpeed * 0.85 + uCorePullSpeed * 0.25)
+      + aMotionPhase * 1.3
+    );
+    float relScale = aCorePull * uCorePullStrength;
+    vec3 relativeOffset = radial * (radialWave * (1.0 + relScale * 0.5))
+                        + tangent * (relWave * aMotionAmplitude * 0.35 * relScale);
+
+    // 3. Movimento alternativo dos nós secundários
+    float slowSpeed = uCorePullSpeed * 0.20;
+    float altCycle = sin(motionTime * slowSpeed + aMotionPhase)
+                   + 0.4 * cos(motionTime * (slowSpeed * 0.65) + aMotionPhase * 1.7);
+    vec3 altOffset = (tangent * altCycle + radial * (altCycle * 0.45))
+                   * (aMotionAmplitude * 0.65)
+                   * aExtraGroup;
+
+    vec3 p = position + relativeOffset + altOffset;
+
+    // 4. Ciclo de aproximação ao núcleo — mantém a velocidade original.
+    float phase = fract(uTime / ${DISSOLVE_CYCLE_GLSL} + aOffset);
+    float pullIn = smoothstep(0.20, 0.56, phase)
+                 * (1.0 - smoothstep(0.68, 0.94, phase));
+    float dissolveAmount = pow(pullIn, 1.35) * uDissolving;
+
+    p = mix(p, uCoreTarget, clamp(dissolveAmount * 0.92, 0.0, 0.96));
+
+    // 5. Opacidade por distância relativa ao raio original de cada nó.
+    // Chegando ao núcleo: 1.0. Ao atingir 75% do raio: opacidade mínima 0.24.
+    float distToCore = distance(p, uCoreTarget);
+    float normalizedDistance = distToCore / max(len, 0.0001);
+    float nearFactor = 1.0 - smoothstep(0.60, 0.75, normalizedDistance);
+    float coreOpacity = mix(0.24, 1.0, nearFactor);
+    float visibility = mix(1.0, coreOpacity, uDissolving);
+
+    vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+    float motionHighlight = clamp(
+      length(relativeOffset + altOffset) * 0.5 + dissolveAmount * 0.75,
+      0.0,
+      1.2
+    );
+
+    vColor = color * (1.0 + motionHighlight * 0.5);
+    vAlpha = visibility * uOpacity * (0.80 + aSeed * 0.20);
+
+    float dynamicSize = uSize * (1.0 + motionHighlight * 0.45);
+    gl_PointSize = dynamicSize * (11.0 / max(1.0, -mvPosition.z));
+    gl_Position = projectionMatrix * mvPosition;
+  }
+
+`;
+
+const GRAPH_NODE_FRAGMENT_SHADER = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float distanceToCenter = length(gl_PointCoord - vec2(0.5));
+    float edge = 1.0 - smoothstep(0.18, 0.5, distanceToCenter);
+    float center = 1.0 - smoothstep(0.0, 0.20, distanceToCenter);
+    vec3 color = vColor * (0.90 + center * 0.45);
+
+    gl_FragColor = vec4(color, edge * vAlpha);
+  }
+`;
+
+/* =========================================================
+   SHADERS — DISSOLUTION EMBERS
+========================================================= */
+
+const EMBER_VERTEX_SHADER = /* glsl */ `
+  uniform float uTime;
+
+  attribute vec3 color;
+  attribute vec3 aVelocity;
+  attribute float aOffset;
+  attribute float aDelay;
+  attribute float aSize;
+  attribute float aSeed;
+  attribute float aMotionSpeed;
+  attribute float aMotionPhase;
+  attribute float aMotionAmplitude;
+
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float phase = fract(uTime / ${DISSOLVE_CYCLE_GLSL} + aOffset);
+    float start = 0.345 + aDelay * 0.18;
+    float end = 0.69;
+
+    float emberActive = step(start, phase) * (1.0 - step(end, phase));
+    float age = clamp((phase - start) / (end - start), 0.0, 1.0);
+
+    vec3 p = position;
+    vec3 radial = normalize(position);
+
+    float radialMotion = (
+      sin(uTime * aMotionSpeed + aMotionPhase)
+      + 0.20 * sin(uTime * aMotionSpeed * 0.47 + aMotionPhase * 1.7)
+    ) * aMotionAmplitude;
+
+    p += radial * radialMotion;
+
+    float pullIn = smoothstep(0.20, 0.56, phase);
+    p = mix(p, vec3(0.0), clamp(pow(pullIn, 1.35) * 0.92, 0.0, 0.96));
+
+    p += aVelocity * (age * 0.85);
+    p.y += age * (0.55 + aSeed * 0.75);
+
+    float turbulence = sin(uTime * 3.2 + aSeed * 28.0);
+    p.x += turbulence * age * 0.09;
+    p.z += cos(uTime * 2.7 + aSeed * 21.0) * age * 0.09;
+
+    vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+
+    float fadeIn = smoothstep(0.0, 0.06, age);
+    float fadeOut = 1.0 - smoothstep(0.64, 1.0, age);
+    float flicker = 0.70 + 0.30 * sin(uTime * 8.0 + aSeed * 40.0);
+
+    vColor = color;
+    vAlpha = emberActive * fadeIn * fadeOut * flicker;
+
+    gl_PointSize = aSize * (11.0 / max(1.0, -mvPosition.z));
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const EMBER_FRAGMENT_SHADER = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float distanceToCenter = length(gl_PointCoord - vec2(0.5));
+    float softEdge = 1.0 - smoothstep(0.12, 0.5, distanceToCenter);
+    float hotCenter = 1.0 - smoothstep(0.0, 0.22, distanceToCenter);
+    vec3 color = vColor * (1.05 + hotCenter * 0.85);
+
+    gl_FragColor = vec4(color, softEdge * vAlpha);
+  }
+`;
+
+/* =========================================================
+   NETWORK TYPES
+========================================================= */
+
 type NetworkNode = {
   position: THREE.Vector3;
   layer: number;
+  dissolveGroup: number;
+  dissolveOffset: number;
+  corePull: number;
+  extraGroup: number;
+  motionSpeed: number;
+  motionPhase: number;
+  motionAmplitude: number;
 };
 
 type NetworkEdge = {
   a: number;
   b: number;
+  dissolveGroup: number;
 };
 
 type NetworkData = {
   nodes: NetworkNode[];
   edges: NetworkEdge[];
+  flowEdges: NetworkEdge[];
   nodeGeometry: THREE.BufferGeometry;
+  dissolvingNodeGeometry: THREE.BufferGeometry;
   baseLines: THREE.BufferGeometry;
   signalLines: THREE.BufferGeometry;
   hotLines: THREE.BufferGeometry;
+  dissolvingBaseLines: THREE.BufferGeometry;
+  dissolvingSignalLines: THREE.BufferGeometry;
+  dissolvingHotLines: THREE.BufferGeometry;
+  emberGeometry: THREE.BufferGeometry;
 };
 
-function seeded(index: number): number {
-  const value = Math.sin(index * 127.1 + 311.7) * 43758.5453123;
-  return value - Math.floor(value);
+/* =========================================================
+   RANDOM NODE MOVEMENT SELECTION
+========================================================= */
+
+function assignRandomNodeMotion(nodes: NetworkNode[]) {
+  const indices = nodes.map((_, index) => index);
+
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(seeded(i + 16600) * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  const primarySet = new Set(
+    indices.slice(0, Math.min(PRIMARY_NODE_COUNT, nodes.length))
+  );
+
+  nodes.forEach((node, index) => {
+    const isOuterLayer = node.layer === 3;
+    const isPrimary = primarySet.has(index);
+
+    node.corePull = isPrimary ? 1 : 0;
+    node.extraGroup = isPrimary ? 0 : 1;
+
+    if (isOuterLayer) {
+      node.motionSpeed = 0.95 + seeded(index + 12000) * 1.55;
+      node.motionPhase = seeded(index + 13000) * Math.PI * 2;
+      node.motionAmplitude = 0.42 + seeded(index + 14000) * 0.48;
+      return;
+    }
+
+    node.motionSpeed = isPrimary
+      ? 0.75 + seeded(index + 12000) * 1.45
+      : 0.50 + seeded(index + 12000) * 0.95;
+
+    node.motionPhase = seeded(index + 13000) * Math.PI * 2;
+
+    node.motionAmplitude = isPrimary
+      ? 0.34 + seeded(index + 14000) * 0.46
+      : 0.12 + seeded(index + 14000) * 0.20;
+  });
 }
 
+/* =========================================================
+   DISSOLUTION GROUP ASSIGNMENT
+========================================================= */
+
+function assignDissolveGroups(
+  nodes: NetworkNode[],
+  edges: NetworkEdge[]
+) {
+  const adjacency: number[][] = Array.from(
+    { length: nodes.length },
+    () => []
+  );
+
+  edges.forEach((edge) => {
+    adjacency[edge.a].push(edge.b);
+    adjacency[edge.b].push(edge.a);
+  });
+
+  const groupSeeds: THREE.Vector3[] = [];
+
+  for (let group = 0; group < DISSOLVE_GROUP_COUNT; group++) {
+    let seedIndex = -1;
+
+    if (group === 0) {
+      seedIndex = Math.floor(seeded(9100) * nodes.length);
+    } else {
+      let bestDistance = -1;
+
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].dissolveGroup >= 0) continue;
+
+        let nearestSeedDistance = Infinity;
+
+        for (const seed of groupSeeds) {
+          const distance = nodes[i].position.distanceTo(seed);
+          nearestSeedDistance = Math.min(nearestSeedDistance, distance);
+        }
+
+        if (nearestSeedDistance > bestDistance) {
+          bestDistance = nearestSeedDistance;
+          seedIndex = i;
+        }
+      }
+    }
+
+    if (seedIndex < 0) break;
+
+    const offset = (
+      group / DISSOLVE_GROUP_COUNT
+      + seeded(group + 8100) * 0.10
+    ) % 1;
+
+    const targetSize = 22 + Math.floor(seeded(group + 8200) * 9);
+
+    const assignToGroup = (index: number) => {
+      const node = nodes[index];
+      node.dissolveGroup = group;
+      node.dissolveOffset = offset;
+    };
+
+    const queue = [seedIndex];
+    let queueIndex = 0;
+    let assignedCount = 0;
+
+    assignToGroup(seedIndex);
+    assignedCount++;
+    groupSeeds.push(nodes[seedIndex].position.clone());
+
+    while (queueIndex < queue.length && assignedCount < targetSize) {
+      const current = queue[queueIndex++];
+
+      const neighbors = adjacency[current]
+        .filter((index) => nodes[index].dissolveGroup < 0)
+        .sort(
+          (a, b) =>
+            seeded(a * 71 + group * 911)
+            - seeded(b * 71 + group * 911)
+        );
+
+      for (const neighbor of neighbors) {
+        if (assignedCount >= targetSize) break;
+        if (nodes[neighbor].dissolveGroup >= 0) continue;
+
+        assignToGroup(neighbor);
+        queue.push(neighbor);
+        assignedCount++;
+      }
+    }
+  }
+
+  edges.forEach((edge, index) => {
+    const groupA = nodes[edge.a].dissolveGroup;
+    const groupB = nodes[edge.b].dissolveGroup;
+
+    if (groupA >= 0 && groupB >= 0 && groupA !== groupB) {
+      edge.dissolveGroup = seeded(index + 7300) > 0.5 ? groupA : groupB;
+    } else {
+      edge.dissolveGroup = Math.max(groupA, groupB);
+    }
+  });
+}
+
+/* =========================================================
+   GEOMETRY HELPERS
+========================================================= */
+
+function getNodeColor(index: number): THREE.Color {
+  if (index % 17 === 0) return HDR_RED;
+  if (index % 6 === 0) return HDR_PALE;
+  return HDR_AMBER;
+}
+
+function makeNodeGeometry(
+  nodes: NetworkNode[],
+  indices: number[]
+): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const offsets: number[] = [];
+  const seeds: number[] = [];
+  const corePulls: number[] = [];
+  const extraGroups: number[] = [];
+  const motionSpeeds: number[] = [];
+  const motionPhases: number[] = [];
+  const motionAmplitudes: number[] = [];
+
+  indices.forEach((index) => {
+    const node = nodes[index];
+    const color = getNodeColor(index);
+
+    positions.push(...node.position.toArray());
+    colors.push(color.r, color.g, color.b);
+    offsets.push(node.dissolveOffset);
+    seeds.push(seeded(index + 4000));
+    corePulls.push(node.corePull);
+    extraGroups.push(node.extraGroup);
+    motionSpeeds.push(node.motionSpeed);
+    motionPhases.push(node.motionPhase);
+    motionAmplitudes.push(node.motionAmplitude);
+  });
+
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("aOffset", new THREE.Float32BufferAttribute(offsets, 1));
+  geometry.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 1));
+  geometry.setAttribute("aCorePull", new THREE.Float32BufferAttribute(corePulls, 1));
+  geometry.setAttribute("aExtraGroup", new THREE.Float32BufferAttribute(extraGroups, 1));
+  geometry.setAttribute("aMotionSpeed", new THREE.Float32BufferAttribute(motionSpeeds, 1));
+  geometry.setAttribute("aMotionPhase", new THREE.Float32BufferAttribute(motionPhases, 1));
+  geometry.setAttribute("aMotionAmplitude", new THREE.Float32BufferAttribute(motionAmplitudes, 1));
+
+  return geometry;
+}
+
+type LineArrays = {
+  positions: number[];
+  offsets: number[];
+  seeds: number[];
+  affected: number[];
+  corePulls: number[];
+  extraGroups: number[];
+  motionSpeeds: number[];
+  motionPhases: number[];
+  motionAmplitudes: number[];
+};
+
+function createEmptyLineArrays(): LineArrays {
+  return {
+    positions: [],
+    offsets: [],
+    seeds: [],
+    affected: [],
+    corePulls: [],
+    extraGroups: [],
+    motionSpeeds: [],
+    motionPhases: [],
+    motionAmplitudes: [],
+  };
+}
+
+function appendLine(
+  target: LineArrays,
+  edge: NetworkEdge,
+  edgeIndex: number,
+  nodes: NetworkNode[]
+) {
+  const start = nodes[edge.a];
+  const end = nodes[edge.b];
+  const dissolving = edge.dissolveGroup >= 0;
+
+  target.positions.push(...start.position.toArray(), ...end.position.toArray());
+
+  const groupNode = dissolving
+    ? start.dissolveGroup === edge.dissolveGroup
+      ? start
+      : end
+    : null;
+
+  const offset = groupNode?.dissolveOffset ?? 0;
+  target.offsets.push(offset, offset);
+
+  target.seeds.push(
+    seeded(edge.a + 4000),
+    seeded(edge.b + 4000)
+  );
+
+  target.affected.push(
+    dissolving && start.dissolveGroup === edge.dissolveGroup ? 1 : 0,
+    dissolving && end.dissolveGroup === edge.dissolveGroup ? 1 : 0
+  );
+
+  target.corePulls.push(start.corePull, end.corePull);
+  target.extraGroups.push(start.extraGroup, end.extraGroup);
+  target.motionSpeeds.push(start.motionSpeed, end.motionSpeed);
+  target.motionPhases.push(start.motionPhase, end.motionPhase);
+  target.motionAmplitudes.push(start.motionAmplitude, end.motionAmplitude);
+}
+
+function makeLineGeometry(arrays: LineArrays): THREE.BufferGeometry {
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(arrays.positions, 3));
+  geometry.setAttribute("aOffset", new THREE.Float32BufferAttribute(arrays.offsets, 1));
+  geometry.setAttribute("aSeed", new THREE.Float32BufferAttribute(arrays.seeds, 1));
+  geometry.setAttribute("aAffected", new THREE.Float32BufferAttribute(arrays.affected, 1));
+  geometry.setAttribute("aCorePull", new THREE.Float32BufferAttribute(arrays.corePulls, 1));
+  geometry.setAttribute("aExtraGroup", new THREE.Float32BufferAttribute(arrays.extraGroups, 1));
+  geometry.setAttribute("aMotionSpeed", new THREE.Float32BufferAttribute(arrays.motionSpeeds, 1));
+  geometry.setAttribute("aMotionPhase", new THREE.Float32BufferAttribute(arrays.motionPhases, 1));
+  geometry.setAttribute("aMotionAmplitude", new THREE.Float32BufferAttribute(arrays.motionAmplitudes, 1));
+
+  return geometry;
+}
+
+/* =========================================================
+   EMBER GEOMETRY
+========================================================= */
+
+function makeEmberGeometry(nodes: NetworkNode[]): THREE.BufferGeometry {
+  const groupMembers: number[][] = Array.from(
+    { length: DISSOLVE_GROUP_COUNT },
+    () => []
+  );
+
+  nodes.forEach((node, index) => {
+    if (node.dissolveGroup >= 0) groupMembers[node.dissolveGroup].push(index);
+  });
+
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const velocities: number[] = [];
+  const offsets: number[] = [];
+  const delays: number[] = [];
+  const sizes: number[] = [];
+  const seeds: number[] = [];
+  const motionSpeeds: number[] = [];
+  const motionPhases: number[] = [];
+  const motionAmplitudes: number[] = [];
+
+  for (let group = 0; group < DISSOLVE_GROUP_COUNT; group++) {
+    const members = groupMembers[group];
+    if (members.length === 0) continue;
+
+    for (let i = 0; i < EMBERS_PER_GROUP; i++) {
+      const seed = group * 1000 + i * 31 + 5000;
+      const selected = Math.floor(seeded(seed) * members.length);
+      const node = nodes[members[selected]];
+      const radial = node.position.clone().normalize();
+
+      const randomDirection = new THREE.Vector3(
+        seeded(seed + 1) - 0.5,
+        seeded(seed + 2) * 0.5,
+        seeded(seed + 3) - 0.5
+      ).normalize();
+
+      const velocity = radial
+        .multiplyScalar(0.42 + seeded(seed + 4) * 0.55)
+        .add(randomDirection.multiplyScalar(0.16 + seeded(seed + 9) * 0.28));
+
+      const colorSeed = seeded(seed + 5);
+      const color = colorSeed > 0.84
+        ? HDR_PALE
+        : colorSeed > 0.62
+          ? HDR_RED
+          : HDR_AMBER;
+
+      positions.push(...node.position.toArray());
+      velocities.push(...velocity.toArray());
+      colors.push(color.r, color.g, color.b);
+      offsets.push(node.dissolveOffset);
+      delays.push(seeded(seed + 6) * 0.12);
+      sizes.push(3.5 + seeded(seed + 7) * 5.0);
+      seeds.push(seeded(seed + 8));
+      motionSpeeds.push(node.motionSpeed);
+      motionPhases.push(node.motionPhase);
+      motionAmplitudes.push(node.motionAmplitude);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("aVelocity", new THREE.Float32BufferAttribute(velocities, 3));
+  geometry.setAttribute("aOffset", new THREE.Float32BufferAttribute(offsets, 1));
+  geometry.setAttribute("aDelay", new THREE.Float32BufferAttribute(delays, 1));
+  geometry.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
+  geometry.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 1));
+  geometry.setAttribute("aMotionSpeed", new THREE.Float32BufferAttribute(motionSpeeds, 1));
+  geometry.setAttribute("aMotionPhase", new THREE.Float32BufferAttribute(motionPhases, 1));
+  geometry.setAttribute("aMotionAmplitude", new THREE.Float32BufferAttribute(motionAmplitudes, 1));
+
+  return geometry;
+}
+
+/* =========================================================
+   NETWORK GENERATION
+========================================================= */
+
 function createNetwork(): NetworkData {
-  // Four overlapping spherical shells create a denser, layered neural volume.
   const layerConfig = [
-    { count: 220, radius: 0.86, phase: 0.00 },
-    { count: 200, radius: 1.24, phase: 0.31 },
-    { count: 180, radius: 1.62, phase: 0.67 },
-    { count: 160, radius: 1.98, phase: 1.03 },
+    { count: 115, radius: 0.86, phase: 0.00 },
+    { count: 115, radius: 1.24, phase: 0.31 },
+    { count: 115, radius: 1.62, phase: 0.67 },
+    { count: 115, radius: 1.98, phase: 1.03 },
   ];
 
   const nodes: NetworkNode[] = [];
@@ -155,28 +839,27 @@ function createNetwork(): NetworkData {
         Math.sin(angle) * ringRadius
       );
 
-      direction.applyAxisAngle(
-        new THREE.Vector3(0, 1, 0),
-        layer * 0.23
-      );
-      direction.applyAxisAngle(
-        new THREE.Vector3(1, 0, 0),
-        layer * -0.14
-      );
-      direction.applyAxisAngle(
-        new THREE.Vector3(0, 0, 1),
-        layer * 0.09
-      );
+      direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), layer * 0.23);
+      direction.applyAxisAngle(new THREE.Vector3(1, 0, 0), layer * -0.14);
+      direction.applyAxisAngle(new THREE.Vector3(0, 0, 1), layer * 0.09);
 
-      // Small deterministic radial offsets break the perfect-shell appearance.
       const radialVariation = (seeded(i + layer * 211) - 0.5) * 0.105;
       direction.multiplyScalar(config.radius + radialVariation);
-      nodes.push({ position: direction, layer });
+
+      nodes.push({
+        position: direction,
+        layer,
+        dissolveGroup: -1,
+        dissolveOffset: 0,
+        corePull: 0,
+        extraGroup: 0,
+        motionSpeed: 0,
+        motionPhase: 0,
+        motionAmplitude: 0,
+      });
     }
   });
 
-  // Build a controlled mix of local, adjacent-layer and long-range links.
-  // This avoids the sparse outer triangles seen in the previous version.
   type Candidate = { a: number; b: number; score: number };
   const localCandidates: Candidate[] = [];
   const adjacentCandidates: Candidate[] = [];
@@ -189,13 +872,9 @@ function createNetwork(): NetworkData {
       const noise = seeded(a * NODE_COUNT + b + layerDistance * 97) * 0.17;
       const candidate = { a, b, score: distance + noise };
 
-      if (layerDistance === 0) {
-        localCandidates.push(candidate);
-      } else if (layerDistance === 1) {
-        adjacentCandidates.push(candidate);
-      } else {
-        crossCandidates.push(candidate);
-      }
+      if (layerDistance === 0) localCandidates.push(candidate);
+      else if (layerDistance === 1) adjacentCandidates.push(candidate);
+      else crossCandidates.push(candidate);
     }
   }
 
@@ -216,96 +895,225 @@ function createNetwork(): NetworkData {
       if (edgeKeys.has(key)) continue;
 
       edgeKeys.add(key);
-      edges.push({ a: candidate.a, b: candidate.b });
+      edges.push({ a: candidate.a, b: candidate.b, dissolveGroup: -1 });
       added++;
     }
   };
 
-  // 1,500 links within shells, 1,400 between neighboring shells,
-  // and 300 longer cross-links for the dense Rasputin-like network.
-  appendCandidates(localCandidates, 1500);
-  appendCandidates(adjacentCandidates, 1400);
-  appendCandidates(crossCandidates, 300);
+  appendCandidates(localCandidates, Math.floor(EDGE_COUNT * 0.55));
+  appendCandidates(adjacentCandidates, Math.floor(EDGE_COUNT * 0.38));
+  appendCandidates(crossCandidates, Math.floor(EDGE_COUNT * 0.07));
 
-  // Defensive fill in case a future configuration changes the layer counts.
   if (edges.length < EDGE_COUNT) {
     const remaining = [
       ...localCandidates,
       ...adjacentCandidates,
       ...crossCandidates,
     ].sort((a, b) => a.score - b.score);
+
     appendCandidates(remaining, EDGE_COUNT - edges.length);
   }
 
-  const basePositions: number[] = [];
-  const signalPositions: number[] = [];
-  const hotPositions: number[] = [];
+  assignRandomNodeMotion(nodes);
+  assignDissolveGroups(nodes, edges);
 
-  edges.forEach((edge, index) => {
-    const start = nodes[edge.a].position;
-    const end = nodes[edge.b].position;
-    const segment = [...start.toArray(), ...end.toArray()];
-    const layerDistance = Math.abs(nodes[edge.a].layer - nodes[edge.b].layer);
-
-    basePositions.push(...segment);
-
-    // A larger proportion of connections carries visible signal energy.
-    if (layerDistance > 0 || index % 3 === 0) {
-      signalPositions.push(...segment);
-    }
-
-    if (index % 19 === 0 || (layerDistance >= 2 && index % 4 === 0)) {
-      hotPositions.push(...segment);
-    }
-  });
-
-  const nodePositions: number[] = [];
-  const nodeColors: number[] = [];
+  const stableNodeIndices: number[] = [];
+  const dissolvingNodeIndices: number[] = [];
 
   nodes.forEach((node, index) => {
-    nodePositions.push(...node.position.toArray());
-
-    const color =
-      index % 17 === 0
-        ? HDR_RED
-        : index % 6 === 0
-          ? HDR_PALE
-          : HDR_AMBER;
-
-    nodeColors.push(color.r, color.g, color.b);
+    if (node.dissolveGroup >= 0) dissolvingNodeIndices.push(index);
+    else stableNodeIndices.push(index);
   });
 
-  const nodeGeometry = new THREE.BufferGeometry();
-  nodeGeometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(nodePositions, 3)
-  );
-  nodeGeometry.setAttribute(
-    "color",
-    new THREE.Float32BufferAttribute(nodeColors, 3)
-  );
+  const nodeGeometry = makeNodeGeometry(nodes, stableNodeIndices);
+  const dissolvingNodeGeometry = makeNodeGeometry(nodes, dissolvingNodeIndices);
 
-  const makeLineGeometry = (positions: number[]) => {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(positions, 3)
-    );
-    return geometry;
+  const stableLines = {
+    base: createEmptyLineArrays(),
+    signal: createEmptyLineArrays(),
+    hot: createEmptyLineArrays(),
   };
+
+  const dissolvingLines = {
+    base: createEmptyLineArrays(),
+    signal: createEmptyLineArrays(),
+    hot: createEmptyLineArrays(),
+  };
+
+  edges.forEach((edge, index) => {
+    const layerDistance = Math.abs(nodes[edge.a].layer - nodes[edge.b].layer);
+    const dissolving = edge.dissolveGroup >= 0;
+    const target = dissolving ? dissolvingLines : stableLines;
+
+    appendLine(target.base, edge, index, nodes);
+
+    if (layerDistance > 0 || index % 2 === 0 || index % 5 === 0) {
+      appendLine(target.signal, edge, index, nodes);
+    }
+
+    if (index % 19 === 0 || (layerDistance >= 2 && index % 7 === 0)) {
+      appendLine(target.hot, edge, index, nodes);
+    }
+  });
+
+  const flowEdges = edges.filter((edge) => edge.dissolveGroup < 0);
 
   return {
     nodes,
     edges,
+    flowEdges,
     nodeGeometry,
-    baseLines: makeLineGeometry(basePositions),
-    signalLines: makeLineGeometry(signalPositions),
-    hotLines: makeLineGeometry(hotPositions),
+    dissolvingNodeGeometry,
+    baseLines: makeLineGeometry(stableLines.base),
+    signalLines: makeLineGeometry(stableLines.signal),
+    hotLines: makeLineGeometry(stableLines.hot),
+    dissolvingBaseLines: makeLineGeometry(dissolvingLines.base),
+    dissolvingSignalLines: makeLineGeometry(dissolvingLines.signal),
+    dissolvingHotLines: makeLineGeometry(dissolvingLines.hot),
+    emberGeometry: makeEmberGeometry(nodes),
   };
 }
 
 /* =========================================================
-   BACKGROUND AURA — broad amber/red screen-space halo
+   GRAPH MATERIALS
+========================================================= */
+
+type GraphLineMaterialProps = {
+  color: THREE.Color;
+  opacity: number;
+  dissolving: boolean;
+};
+
+type GraphNodeMaterialProps = {
+  size: number;
+  opacity: number;
+  dissolving: boolean;
+};
+
+function GraphLineMaterial({
+  color,
+  opacity,
+  dissolving,
+}: GraphLineMaterialProps) {
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uColor: { value: color.clone() },
+      uOpacity: { value: opacity },
+      uDissolving: { value: dissolving ? 1 : 0 },
+      uCoreTarget: { value: CORE_TARGET.clone() },
+      uCorePullStrength: { value: CORE_PULL_STRENGTH },
+      uCorePullSpeed: { value: CORE_PULL_SPEED },
+    }),
+    [color, opacity, dissolving]
+  );
+
+  useFrame((state) => {
+    const mat = materialRef.current;
+    if (!mat) return;
+
+    mat.uniforms.uTime.value = state.clock.elapsedTime;
+    mat.uniforms.uCoreTarget.value.copy(CORE_TARGET);
+    mat.uniforms.uCorePullStrength.value = CORE_PULL_STRENGTH;
+    mat.uniforms.uCorePullSpeed.value = CORE_PULL_SPEED;
+  });
+
+  return (
+    <shaderMaterial
+      ref={materialRef}
+      uniforms={uniforms}
+      vertexShader={GRAPH_LINE_VERTEX_SHADER}
+      fragmentShader={GRAPH_LINE_FRAGMENT_SHADER}
+      transparent
+      depthWrite={false}
+      blending={THREE.AdditiveBlending}
+      toneMapped={false}
+    />
+  );
+}
+
+function GraphNodeMaterial({
+  size,
+  opacity,
+  dissolving,
+}: GraphNodeMaterialProps) {
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uSize: { value: size },
+      uOpacity: { value: opacity },
+      uDissolving: { value: dissolving ? 1 : 0 },
+      uCoreTarget: { value: CORE_TARGET.clone() },
+      uCorePullStrength: { value: CORE_PULL_STRENGTH },
+      uCorePullSpeed: { value: CORE_PULL_SPEED },
+    }),
+    [size, opacity, dissolving]
+  );
+
+  useFrame((state) => {
+    const mat = materialRef.current;
+    if (!mat) return;
+
+    mat.uniforms.uTime.value = state.clock.elapsedTime;
+    mat.uniforms.uCoreTarget.value.copy(CORE_TARGET);
+    mat.uniforms.uCorePullStrength.value = CORE_PULL_STRENGTH;
+    mat.uniforms.uCorePullSpeed.value = CORE_PULL_SPEED;
+  });
+
+  return (
+    <shaderMaterial
+      ref={materialRef}
+      uniforms={uniforms}
+      vertexShader={GRAPH_NODE_VERTEX_SHADER}
+      fragmentShader={GRAPH_NODE_FRAGMENT_SHADER}
+      transparent
+      depthWrite={false}
+      blending={THREE.AdditiveBlending}
+      toneMapped={false}
+    />
+  );
+}
+
+/* =========================================================
+   DISSOLUTION EMBERS
+========================================================= */
+
+function DissolutionEmbers({
+  geometry,
+}: {
+  geometry: THREE.BufferGeometry;
+}) {
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+
+  useFrame((state) => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+    }
+  });
+
+  return (
+    <points geometry={geometry} frustumCulled={false}>
+      <shaderMaterial
+        ref={materialRef}
+        uniforms={uniforms}
+        vertexShader={EMBER_VERTEX_SHADER}
+        fragmentShader={EMBER_FRAGMENT_SHADER}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        toneMapped={false}
+      />
+    </points>
+  );
+}
+
+/* =========================================================
+   BACKGROUND AURA
 ========================================================= */
 
 function CoreAura() {
@@ -363,10 +1171,10 @@ function BackgroundField() {
   const pointsRef = useRef<THREE.Points>(null);
 
   useFrame((state, delta) => {
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y += delta * 0.006;
-      pointsRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.08) * 0.012;
-    }
+    if (!pointsRef.current) return;
+
+    pointsRef.current.rotation.y += delta * 0.006;
+    pointsRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.08) * 0.012;
   });
 
   return (
@@ -375,7 +1183,7 @@ function BackgroundField() {
         color="#8D6438"
         size={0.038}
         transparent
-        opacity={.94}
+        opacity={0.94}
         sizeAttenuation
         depthWrite={false}
       />
@@ -384,8 +1192,53 @@ function BackgroundField() {
 }
 
 /* =========================================================
-   ANIMATED PARTICLES — move along selected graph edges
+   ANIMATED SIGNALS — FOLLOW THE MOVING GRAPH
 ========================================================= */
+
+function getAnimatedNodePosition(
+  node: NetworkNode,
+  nodeIndex: number,
+  elapsed: number,
+  target: THREE.Vector3,
+  direction: THREE.Vector3
+) {
+  target.copy(node.position);
+  const toCoreX = CORE_TARGET.x - node.position.x;
+  const toCoreY = CORE_TARGET.y - node.position.y;
+  const toCoreZ = CORE_TARGET.z - node.position.z;
+  const radius = Math.hypot(toCoreX, toCoreY, toCoreZ);
+
+  if (radius > 0.0001) {
+    direction.set(-toCoreX / radius, -toCoreY / radius, -toCoreZ / radius);
+  } else {
+    direction.set(0, 1, 0);
+  }
+
+  const radialMotion = (
+    Math.sin(elapsed * node.motionSpeed + node.motionPhase)
+    + 0.35 * Math.sin(
+      elapsed * node.motionSpeed * 0.47 + node.motionPhase * 1.7
+    )
+  ) * node.motionAmplitude;
+
+  target.addScaledVector(direction, radialMotion);
+
+  if (node.corePull > 0) {
+    const aSeed = seeded(nodeIndex + 4000);
+    const coreWave = 0.5 - 0.5 * Math.cos(elapsed * CORE_PULL_SPEED + node.motionPhase);
+    const coreAmount = Math.pow(coreWave, 1.4) * node.corePull * CORE_PULL_STRENGTH;
+
+    target.lerp(CORE_TARGET, coreAmount);
+
+    const swirlAngle = coreAmount * (2.2 + aSeed * 1.5);
+    const s = Math.sin(swirlAngle);
+    const c = Math.cos(swirlAngle);
+    const x = target.x * c - target.z * s;
+    const z = target.x * s + target.z * c;
+    target.x = x;
+    target.z = z;
+  }
+}
 
 type ParticleFlowProps = {
   network: NetworkData;
@@ -412,32 +1265,47 @@ function ParticleFlow({
     );
 
     const routes = Array.from({ length: count }, (_, index) => ({
-      edgeIndex: (index * 37 + Math.floor(seeded(index + count) * network.edges.length)) % network.edges.length,
+      edgeIndex: (
+        index * 37
+        + Math.floor(seeded(index + count) * network.flowEdges.length)
+      ) % network.flowEdges.length,
       phase: seeded(index + count * 3),
       speed: speedMin + seeded(index + count * 11) * (speedMax - speedMin),
       reverse: index % 2 === 0,
     }));
 
     return { geometry, routes };
-  }, [count, network.edges, speedMax, speedMin]);
+  }, [count, network.flowEdges, speedMax, speedMin]);
+
+  const animatedPoints = useMemo(
+    () => ({
+      a: new THREE.Vector3(),
+      b: new THREE.Vector3(),
+      direction: new THREE.Vector3(),
+    }),
+    []
+  );
 
   useFrame((state) => {
     const position = particleData.geometry.getAttribute("position") as THREE.BufferAttribute;
     const elapsed = state.clock.elapsedTime;
 
     particleData.routes.forEach((route, index) => {
-      const edge = network.edges[route.edgeIndex];
-      const a = network.nodes[edge.a].position;
-      const b = network.nodes[edge.b].position;
+      const edge = network.flowEdges[route.edgeIndex];
+      const nodeA = network.nodes[edge.a];
+      const nodeB = network.nodes[edge.b];
+
+      getAnimatedNodePosition(nodeA, edge.a, elapsed, animatedPoints.a, animatedPoints.direction);
+      getAnimatedNodePosition(nodeB, edge.b, elapsed, animatedPoints.b, animatedPoints.direction);
 
       let progress = (route.phase + elapsed * route.speed) % 1;
       if (route.reverse) progress = 1 - progress;
 
       position.setXYZ(
         index,
-        THREE.MathUtils.lerp(a.x, b.x, progress),
-        THREE.MathUtils.lerp(a.y, b.y, progress),
-        THREE.MathUtils.lerp(a.z, b.z, progress)
+        THREE.MathUtils.lerp(animatedPoints.a.x, animatedPoints.b.x, progress),
+        THREE.MathUtils.lerp(animatedPoints.a.y, animatedPoints.b.y, progress),
+        THREE.MathUtils.lerp(animatedPoints.a.z, animatedPoints.b.z, progress)
       );
     });
 
@@ -450,7 +1318,7 @@ function ParticleFlow({
         color={color}
         size={size}
         transparent
-        opacity={.95}
+        opacity={0.95}
         sizeAttenuation
         depthWrite={false}
         blending={THREE.AdditiveBlending}
@@ -461,7 +1329,7 @@ function ParticleFlow({
 }
 
 /* =========================================================
-   NETWORK FIELD — 180 nodes / 500 connections
+   NETWORK FIELD
 ========================================================= */
 
 function NetworkField() {
@@ -469,71 +1337,48 @@ function NetworkField() {
 
   return (
     <>
-      {/* 3,200 structural connections: the dark underlying network. */}
-      <lineSegments geometry={network.baseLines}>
-        <lineBasicMaterial
-          color={HDR_AMBER}
-          transparent
-          opacity={0.19}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
+      <lineSegments geometry={network.baseLines} frustumCulled={false}>
+        <GraphLineMaterial color={HDR_AMBER} opacity={0.11} dissolving={false} />
       </lineSegments>
 
-      {/* Cross-layer routes carry stronger red/amber signal. */}
-      <lineSegments geometry={network.signalLines}>
-        <lineBasicMaterial
-          color={HDR_RED}
-          transparent
-          opacity={0.31}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
+      <lineSegments geometry={network.signalLines} frustumCulled={false}>
+        <GraphLineMaterial color={HDR_RED} opacity={0.20} dissolving={false} />
       </lineSegments>
 
-      {/* Selected high-energy routes feed the bloom pass. */}
-      <lineSegments geometry={network.hotLines}>
-        <lineBasicMaterial
-          color={HDR_PALE}
-          transparent
-          opacity={.68}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
+      <lineSegments geometry={network.hotLines} frustumCulled={false}>
+        <GraphLineMaterial color={HDR_PALE} opacity={0.45} dissolving={false} />
       </lineSegments>
 
-      {/* Broad, soft node halos sit behind the sharp points. */}
+      <lineSegments geometry={network.dissolvingBaseLines} frustumCulled={false}>
+        <GraphLineMaterial color={HDR_AMBER} opacity={0.11} dissolving={true} />
+      </lineSegments>
+
+      <lineSegments geometry={network.dissolvingSignalLines} frustumCulled={false}>
+        <GraphLineMaterial color={HDR_RED} opacity={0.15} dissolving={true} />
+      </lineSegments>
+
+      <lineSegments geometry={network.dissolvingHotLines} frustumCulled={false}>
+        <GraphLineMaterial color={HDR_PALE} opacity={0.90} dissolving={true} />
+      </lineSegments>
+
       <points geometry={network.nodeGeometry} frustumCulled={false}>
-        <pointsMaterial
-          color={HDR_AMBER}
-          size={0.105}
-          transparent
-          opacity={0.13}
-          sizeAttenuation
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
+        <GraphNodeMaterial size={7.0} opacity={0.13} dissolving={false} />
       </points>
 
-      {/* 760 sharp nodes with amber, pale and red variation. */}
       <points geometry={network.nodeGeometry} frustumCulled={false}>
-        <pointsMaterial
-          size={0.027}
-          vertexColors
-          transparent
-          opacity={0.96}
-          sizeAttenuation
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
+        <GraphNodeMaterial size={2.5} opacity={0.96} dissolving={false} />
       </points>
 
-      {/* 800 moving signals continuously travel along graph edges. */}
+      <points geometry={network.dissolvingNodeGeometry} frustumCulled={false}>
+        <GraphNodeMaterial size={13.0} opacity={0.22} dissolving={true} />
+      </points>
+
+      <points geometry={network.dissolvingNodeGeometry} frustumCulled={false}>
+        <GraphNodeMaterial size={5.2} opacity={1.0} dissolving={true} />
+      </points>
+
+      <DissolutionEmbers geometry={network.emberGeometry} />
+
       <ParticleFlow
         network={network}
         count={PARTICLE_COUNT - 144}
@@ -556,7 +1401,7 @@ function NetworkField() {
 }
 
 /* =========================================================
-   ENERGY CORE — deforming luminous sphere
+   ENERGY CORE — DEFORMING LUMINOUS SPHERE
 ========================================================= */
 
 function EnergyCore() {
@@ -579,7 +1424,6 @@ function EnergyCore() {
 
   return (
     <group ref={groupRef}>
-      {/* Distorted energetic volume. */}
       <mesh>
         <icosahedronGeometry args={[0.60, 6]} />
         <shaderMaterial
@@ -595,27 +1439,22 @@ function EnergyCore() {
         />
       </mesh>
 
-      {/* Fine inner computational lattice. */}
       <mesh rotation={[0.28, 0.42, 0.12]}>
         <icosahedronGeometry args={[0.48, 2]} />
         <meshBasicMaterial
           color={HDR_RED}
           wireframe
           transparent
-          opacity={1.08}
+          opacity={1.0}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
         />
       </mesh>
 
-      {/* Small, high-intensity central point. */}
       <mesh>
         <sphereGeometry args={[0.105, 24, 24]} />
-        <meshBasicMaterial
-          color={HDR_PALE}
-          toneMapped={false}
-        />
+        <meshBasicMaterial color={HDR_PALE} toneMapped={false} />
       </mesh>
 
       <pointLight color={PALETTE.amber} intensity={3.4} distance={3.4} />
@@ -624,14 +1463,42 @@ function EnergyCore() {
 }
 
 /* =========================================================
-   SPHERICAL LATTICE — two subtle geometric boundaries
+   SPHERICAL LATTICE
 ========================================================= */
 
 function SphericalLattice() {
+  const innerRef = useRef<THREE.Mesh>(null);
+  const middleRef = useRef<THREE.Mesh>(null);
+  const outerRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state, delta) => {
+    const elapsed = state.clock.elapsedTime;
+
+    if (innerRef.current) {
+      innerRef.current.rotation.y += delta * 0.085;
+      innerRef.current.rotation.x -= delta * 0.032;
+      const pulse = 1 + Math.sin(elapsed * 1.1) * 0.035;
+      innerRef.current.scale.setScalar(pulse);
+    }
+
+    if (middleRef.current) {
+      middleRef.current.rotation.y -= delta * 0.055;
+      middleRef.current.rotation.z += delta * 0.028;
+      const pulse = 1 + Math.sin(elapsed * 0.85 + 1.4) * 0.045;
+      middleRef.current.scale.setScalar(pulse);
+    }
+
+    if (outerRef.current) {
+      outerRef.current.rotation.y += delta * 0.038;
+      outerRef.current.rotation.x += delta * 0.022;
+      const pulse = 1 + Math.sin(elapsed * 0.65 + 2.8) * 0.055;
+      outerRef.current.scale.setScalar(pulse);
+    }
+  });
+
   return (
     <>
-      {/* Fine inner mesh, partially hidden behind the neural graph. */}
-      <mesh rotation={[0.18, 0.28, 0.05]}>
+      <mesh ref={innerRef} rotation={[0.18, 0.28, 0.05]}>
         <icosahedronGeometry args={[0.94, 3]} />
         <meshBasicMaterial
           color={HDR_PALE}
@@ -644,28 +1511,26 @@ function SphericalLattice() {
         />
       </mesh>
 
-      {/* Mid shell adds the layered, computational silhouette. */}
-      <mesh rotation={[-0.24, 0.52, 0.18]}>
+      <mesh ref={middleRef} rotation={[-0.24, 0.52, 0.18]}>
         <icosahedronGeometry args={[1.48, 2]} />
         <meshBasicMaterial
           color={HDR_AMBER}
           wireframe
           transparent
-          opacity={0.155}
+          opacity={0.15}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
         />
       </mesh>
 
-      {/* Faint outer boundary keeps the sphere readable at a distance. */}
-      <mesh rotation={[0.31, -0.35, 0.22]}>
+      <mesh ref={outerRef} rotation={[0.31, -0.35, 0.22]}>
         <icosahedronGeometry args={[1.97, 1]} />
         <meshBasicMaterial
           color={HDR_RED}
           wireframe
           transparent
-          opacity={0.575}
+          opacity={2.575}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
@@ -714,6 +1579,7 @@ function CoreStructure() {
       2.8,
       delta
     );
+
     structure.scale.setScalar(scale);
 
     structure.rotation.y = THREE.MathUtils.damp(
@@ -782,14 +1648,13 @@ export default function Scene() {
 
       <CoreStructure />
 
-      {/* Broad, soft glow. HDR nodes and signal lines feed this pass. */}
       <EffectComposer>
         <Bloom
-          intensity={1.55}
-          luminanceThreshold={0.62}
-          luminanceSmoothing={0.20}
+          intensity={1.19}
+          luminanceThreshold={1.82}
+          luminanceSmoothing={0.14}
           mipmapBlur
-          radius={0.94}
+          radius={.85}
           levels={8}
         />
       </EffectComposer>
