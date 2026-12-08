@@ -64,7 +64,7 @@ export default function SiteHeader({
         >
 
           <Image
-            src="/images/FavLogo.svg"
+            src="/Portifolio/images/FavLogo.svg"
             alt=""
             width={36}
             height={36}
