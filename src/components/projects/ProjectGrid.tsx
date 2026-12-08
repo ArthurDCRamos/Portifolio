@@ -9,15 +9,97 @@ interface ProjectGridProps {
 export default function ProjectGrid({
   projects,
 }: ProjectGridProps) {
+  const projectCount = String(projects.length).padStart(2, "0");
+
   return (
-    <div className="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-2">
-      {projects.map((project) => (
-        <ProjectCard
-          key={project.id}
-          project={project}
-          variant="grid"
-        />
-      ))}
-    </div>
+    <section
+      className="terminal-frame w-full overflow-hidden"
+      aria-label="Project archive"
+    >
+
+      {/* ARCHIVE HEADER */}
+      <div className="
+        terminal-cell
+        terminal-divider-x
+        flex items-center justify-between
+        gap-4
+      ">
+
+        <span className="terminal-label">
+          PROJECT ARCHIVE / 01
+        </span>
+
+        <span className="terminal-meta">
+          ENTRIES: {projectCount}
+        </span>
+
+      </div>
+
+      {/* PROJECT GRID */}
+      <div className="
+        portfolio-grid
+        grid-cols-1
+        md:grid-cols-2
+        gap-x-8
+        gap-y-12
+        py-6 md:py-8
+      ">
+
+        {projects.map((project, index) => (
+          <div
+            key={project.id}
+            className="
+              min-w-0
+              border-t border-machine-grey/20
+              pt-4
+            "
+          >
+
+            {/* PROJECT IDENTIFIER */}
+            <div className="
+              mb-4
+              flex items-center justify-between
+            ">
+
+              <span className="terminal-label">
+                RECORD / {String(index + 1).padStart(3, "0")}
+              </span>
+
+              <span className="terminal-meta">
+                {project.year}
+              </span>
+
+            </div>
+
+            {/* EXISTING PROJECT CARD */}
+            <ProjectCard
+              project={project}
+              variant="grid"
+            />
+
+          </div>
+        ))}
+
+      </div>
+
+      {/* ARCHIVE FOOTER */}
+      <div className="
+        terminal-cell
+        border-t border-machine-grey/25
+        flex items-center justify-between
+        gap-4
+      ">
+
+        <span className="terminal-meta">
+          ARCHIVE / PROJECT COLLECTION
+        </span>
+
+        <span className="terminal-label">
+          TOTAL RECORDS: {projectCount}
+        </span>
+
+      </div>
+
+    </section>
   );
 }

@@ -7,45 +7,196 @@ import ProjectGrid from "@/components/projects/ProjectGrid";
 import { projects } from "@/data/projects";
 
 export const metadata: Metadata = {
-  title: "Projects | Arthur D. Ramos",
+  title: "Projects | Arthur DC Ramos",
   description: "Projetos de desenvolvimento, engenharia e design.",
 };
 
 export default function ProjectsPage() {
+  const projectCount = String(projects.length).padStart(2, "0");
+
   return (
     <SiteLayout activePage="projects">
-      <section className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16">
 
-        <p className="font-mono text-[10px] tracking-[0.2em] text-[#D99A42]">
-          PROJECT ARCHIVE / 001
-        </p>
+      <section className="w-full py-8 md:py-12 lg:py-16">
 
-        <h1 className="mt-6 text-5xl tracking-tight sm:text-7xl">
-          Selected
-          <br />
-          <span className="text-[#D99A42]">Projects.</span>
-        </h1>
+        {/* PAGE GRID */}
+        <div className="
+          portfolio-grid
+          grid-cols-4
+          md:grid-cols-8
+          lg:grid-cols-12
+          gap-y-8
+        ">
 
-        <p className="mt-7 max-w-xl text-sm leading-8 text-white/50">
-          Uma seleção de trabalhos em desenvolvimento de software,
-          engenharia de sistemas e design visual.
-        </p>
+          {/* PAGE HEADER / TERMINAL */}
+          <header className="
+            col-span-4
+            md:col-span-8
+            lg:col-span-12
+            relative
+            overflow-hidden
+            border border-industrial-amber/80
+            bg-obsidian/35
+          ">
 
-        <div className="mt-16 flex items-center justify-between border-b border-white/10 pb-5">
-          <span className="font-mono text-xs tracking-widest">
-            PROJECT INDEX
-          </span>
+            {/* TOP LABEL */}
+            <div className="
+              flex min-h-8
+              items-start justify-between
+              gap-3
+            ">
 
-          <span className="font-mono text-[10px] text-white/40">
-            {projects.length} PROJECTS
-          </span>
-        </div>
+              <span className="
+                -ml-px -mt-px
+                inline-flex w-fit
+                shrink
+                bg-industrial-amber
+                px-3 py-2
+                font-mono text-[9px]
+                leading-none
+                tracking-widest
+                text-obsidian
+              ">
+                PROJECT ARCHIVE / 001
+              </span>
 
-        <div className="mt-10">
-          <ProjectGrid projects={projects} />
+              <span className="
+                shrink-0
+                px-3 pt-2
+                terminal-meta
+              ">
+                DIRECTORY / PRJ.001
+              </span>
+
+            </div>
+
+            {/* HEADER CONTENT */}
+            <div className="
+              grid grid-cols-4
+              md:grid-cols-8
+              lg:grid-cols-12
+            ">
+
+              {/* TITLE / DESCRIPTION */}
+              <div className="
+                col-span-4
+                md:col-span-5
+                lg:col-span-8
+                terminal-cell
+                flex flex-col justify-center
+                border-b md:border-b-0
+                md:border-r border-industrial-amber/35
+              ">
+
+                <span className="terminal-label">
+                  SELECTED WORKS / INDEX
+                </span>
+
+                <h1 className="
+                  mt-6
+                  font-display
+                  text-5xl font-medium
+                  leading-[0.98]
+                  tracking-[-0.055em]
+                  text-warm-ash
+                  sm:text-6xl
+                  lg:text-7xl
+                ">
+                  Selected
+
+                  <br />
+
+                  <span className="text-industrial-amber">
+                    Projects.
+                  </span>
+                </h1>
+
+                <p className="
+                  mt-6
+                  max-w-lg
+                  font-sans
+                  text-sm leading-7
+                  text-warm-ash/55
+                ">
+                  Uma seleção de trabalhos em desenvolvimento
+                  de software, engenharia de sistemas e design visual.
+                </p>
+
+              </div>
+
+              {/* ARCHIVE INFORMATION */}
+              <div className="
+                col-span-4
+                md:col-span-3
+                lg:col-span-4
+                terminal-cell
+                flex flex-col justify-between
+                gap-8
+              ">
+
+                <span className="terminal-label">
+                  ARCHIVE INDEX / 02
+                </span>
+
+                <div className="flex flex-col gap-2">
+
+                  <span className="
+                    font-display
+                    text-7xl font-medium
+                    tracking-tighter
+                    text-industrial-amber
+                    lg:text-8xl
+                  ">
+                    {projectCount}
+                  </span>
+
+                  <span className="terminal-meta">
+                    REGISTERED PROJECTS
+                  </span>
+
+                </div>
+
+                <div className="
+                  border-t border-industrial-amber/30
+                  pt-4
+                  flex items-center justify-between
+                ">
+
+                  <span className="terminal-meta">
+                    COLLECTION / ALL
+                  </span>
+
+                  <span className="
+                    font-mono text-[10px]
+                    text-signal-green
+                  ">
+                    INDEXED
+                  </span>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </header>
+
+          {/* PROJECT ARCHIVE */}
+          <div className="
+            col-span-4
+            md:col-span-8
+            lg:col-span-12
+            min-w-0
+          ">
+
+            <ProjectGrid projects={projects} />
+
+          </div>
+
         </div>
 
       </section>
+
     </SiteLayout>
   );
 }

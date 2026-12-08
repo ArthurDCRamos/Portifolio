@@ -1,26 +1,184 @@
+
 @import "tailwindcss";
 
+/* =========================================
+   ROOT / BRAND FOUNDATION
+========================================= */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #08090A;
+  --foreground: #D8D2C5;
+
+  color-scheme: dark;
 }
+
+/* =========================================
+   BRAND COLOR SYSTEM
+========================================= */
+
+@theme {
+  /* FOUNDATION */
+  --color-obsidian: #08090A;
+  --color-graphite: #17191B;
+
+  /* NEUTRALS */
+  --color-warm-ash: #D8D2C5;
+  --color-machine-grey: #78817D;
+
+  /* BRAND ACCENTS */
+  --color-industrial-amber: #D99A35;
+  --color-oxidized-copper: #A65E32;
+
+  /* EXTENDED ACCENTS */
+  --color-signal-red: #A7473B;
+  --color-amber-light: #E9B766;
+
+  /* RARE ELEMENTS */
+  --color-signal-green: #77977D;
+  --color-signal-blue: #6887A5;
+}
+
+/* =========================================
+   THEME ALIASES / TYPOGRAPHY
+========================================= */
+
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-ibm-plex);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* =========================================
+   GLOBAL BASE
+========================================= */
+
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, sans-serif;
+}
+
+/* =========================================
+   PRESENTATION SYSTEM
+========================================= */
+
+.presentation-section {
+  position: relative;
+
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   PORTFOLIO GRID SYSTEM
+========================================= */
+
+@utility portfolio-grid {
+  display: grid;
+
+  width: 100%;
+  max-width: none;
+
+  margin-inline: auto;
+
+  padding-inline: clamp(20px, 2vw, 64px);
+
+  column-gap: clamp(12px, 1.5vw, 24px);
+  row-gap: clamp(24px, 3vw, 48px);
+}
+
+
+/* =========================================
+   TERMINAL INTERFACE SYSTEM
+========================================= */
+
+/* Main terminal container */
+@utility terminal-frame {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgb(120 129 125 / 0.25);
+  background: rgb(8 9 10 / 0.42);
+  backdrop-filter: blur(3px);
+}
+
+/* Internal terminal sections */
+@utility terminal-cell {
+  position: relative;
+  min-width: 0;
+  padding: clamp(12px, 1.5vw, 24px);
+}
+
+/* Horizontal separators */
+@utility terminal-divider-x {
+  border-bottom: 1px solid rgb(120 129 125 / 0.22);
+}
+
+/* Vertical separators */
+@utility terminal-divider-y {
+  border-right: 1px solid rgb(120 129 125 / 0.22);
+}
+
+/* Technical identifiers */
+@utility terminal-label {
+  font-family: var(--font-ibm-plex);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-industrial-amber);
+}
+
+/* Secondary technical information */
+@utility terminal-meta {
+  font-family: var(--font-ibm-plex);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: rgb(120 129 125 / 0.85);
+}
+
+/* Navigation links */
+@utility terminal-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  font-family: var(--font-ibm-plex);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+
+/* Highlighted terminal elements */
+@utility terminal-accent {
+  border: 1px solid rgb(217 154 53 / 0.45);
+  color: var(--color-industrial-amber);
+  background: rgb(217 154 53 / 0.05);
+}
+
+/* Technical status indicator */
+@utility terminal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ibm-plex);
+  font-size: 10px;
+  letter-spacing: 0.1em;
 }

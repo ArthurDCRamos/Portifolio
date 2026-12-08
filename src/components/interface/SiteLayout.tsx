@@ -16,17 +16,28 @@ export default function SiteLayout({
   headerVariant = "solid",
 }: SiteLayoutProps) {
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#08090B] text-[#F2EEE6]">
+    <div className="
+      relative flex min-h-svh w-full
+      flex-col overflow-x-clip
+      bg-obsidian text-warm-ash
+    ">
 
+      {/* GLOBAL NAVIGATION */}
       <SiteHeader
         activePage={activePage}
         variant={headerVariant}
       />
 
-      <main className="flex-1">
+      {/* PAGE CONTENT */}
+      <main className="
+        relative z-0
+        min-w-0 w-full
+        flex-1
+      ">
         {children}
       </main>
 
+      {/* GLOBAL FOOTER */}
       <SiteFooter />
 
     </div>

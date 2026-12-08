@@ -24,51 +24,172 @@ export default function ProjectCard({
       : "w-full";
 
   return (
-    <article className={cardWidth}>
+    <article
+      className={`
+        ${cardWidth}
+        min-w-0
+        border border-industrial-amber/70
+        bg-obsidian/40
+        transition-colors duration-300
+        hover:border-industrial-amber
+      `}
+    >
       <Link
         href={`/projects/${project.slug}/`}
         className="group block"
       >
-        <ProjectArtwork
-          project={project}
-          className="transition-all duration-500 group-hover:brightness-125"
-        />
 
-        <div className="mt-5 flex items-center justify-between gap-2">
-          <span className="text-xs text-white/40">
-            {project.category}
+        {/* TOP LABEL */}
+        <div className="
+          flex min-h-2
+          items-start justify-between
+          gap-3
+        ">
+
+          <span className="
+            -ml-px -mt-px
+            inline-flex w-fit
+            shrink
+            bg-industrial-amber
+            px-6 py-2
+            font-mono
+            text-[9px]
+            leading-none
+            tracking-widest
+            text-obsidian
+          ">
+            PROJECT / RECORD
           </span>
 
-          <span
-            className={`rounded-full border px-2 py-1 font-mono text-[9px] ${statusStyles[project.status]}`}
-          >
+          <span className={`
+            shrink-0
+            mr- mt-
+            border border-machine-grey/25
+            !rounded-none
+            px-2 py-1
+            font-mono text-[9px]
+            ${statusStyles[project.status]}
+          `}>
             {statusLabels[project.status]}
           </span>
+
         </div>
 
-        <h3 className="mt-4 text-2xl font-medium transition-colors group-hover:text-[#D99A42]">
-          {project.title}
-        </h3>
+        {/* PROJECT ARTWORK */}
+        <ProjectArtwork
+          project={project}
+          className="
+            !border-x-0
+            !border-t-0
+            !border-b-0
+            transition-all duration-500
+            group-hover:brightness-125
+          "
+        />
 
-        <p className="mt-3 text-sm leading-7 text-white/50">
-          {project.summary}
-        </p>
+        {/* PROJECT INFORMATION */}
+        <div className="px-4 py-5 md:px-5">
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.technologies.slice(0, 4).map((technology) => (
-            <span
-              key={technology}
-              className="border border-white/10 px-2 py-1 font-mono text-[9px] text-white/50"
+          {/* TITLE */}
+          <h3 className="
+            font-display
+            text-2xl font-medium
+            tracking-tight
+            text-warm-ash
+            transition-colors
+            group-hover:text-industrial-amber
+          ">
+            {project.title}
+          </h3>
+
+          {/* DESCRIPTION */}
+          <div
+            className="
+              mt-3
+              h-28
+              pr-2
+              scrollbar-thin
+              scrollbar-thumb-industrial-amber/40
+              scrollbar-track-transparent
+            "
+          >
+            <p
+              className="
+                font-sans
+                text-sm leading-7
+                text-warm-ash/50
+              "
             >
-              {technology}
+              {project.summary}
+            </p>
+          </div>
+
+          {/* TECHNOLOGIES */}
+          <div className="
+            mt-5
+            border-t border-machine-grey/20
+            pt-4
+          ">
+
+            <span className="
+              mb-3 block
+              terminal-label
+            ">
+              TECHNOLOGIES / STACK
             </span>
-          ))}
+
+            <div className="flex flex-wrap gap-2">
+
+              {project.technologies.slice(0, 4).map((technology) => (
+                <span
+                  key={technology}
+                  className="
+                    border border-machine-grey/25
+                    px-2 py-1
+                    font-mono
+                    text-[9px]
+                    text-warm-ash/55
+                    transition-colors
+                    group-hover:border-industrial-amber/30
+                  "
+                >
+                  {technology}
+                </span>
+              ))}
+
+            </div>
+
+          </div>
+
         </div>
 
-        <p className="mt-6 font-mono text-[10px] tracking-widest text-[#D99A42]">
-          EXPLORE PROJECT →
-        </p>
+        {/* PROJECT ACTION */}
+        <div className="
+          flex items-center justify-between
+          border-t border-industrial-amber/35
+          px-4 py-4 md:px-5
+          font-mono
+          text-[9px]
+          tracking-[0.16em]
+          text-industrial-amber
+          transition-colors
+          group-hover:bg-industrial-amber/5
+        ">
+
+          <span>EXPLORE PROJECT</span>
+
+          <span className="
+            text-sm
+            transition-transform
+            group-hover:translate-x-1
+          ">
+            ↗
+          </span>
+
+        </div>
+
       </Link>
+
     </article>
   );
 }
