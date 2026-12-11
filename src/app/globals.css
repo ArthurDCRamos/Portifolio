@@ -48,7 +48,7 @@
   --color-foreground: var(--foreground);
 
   --font-sans: var(--font-inter);
-  --font-display: var(--font-space-grotesk);
+  --font-display: var(--font-barlow);
   --font-mono: var(--font-ibm-plex);
 }
 
@@ -182,3 +182,6 @@ body {
   font-size: 10px;
   letter-spacing: 0.1em;
 }
+
+
+/*---------------------------------------------------------------------*/

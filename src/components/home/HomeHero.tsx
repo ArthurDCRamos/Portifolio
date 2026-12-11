@@ -171,66 +171,72 @@ export default function HomeHero() {
         </div>
 
         {/* EDITORIAL FOOTER */}
-        <div className="
-          col-span-4
-          md:col-span-8
-          lg:col-span-12
-          row-start-2
-          grid grid-cols-2
-          md:grid-cols-3
-          border-t border-machine-grey/25
-        ">
+        <div
+          className="
+            col-span-4
+            md:col-span-8
+            lg:col-span-12
+            row-start-2
 
+            grid grid-cols-2
+            md:grid-cols-3
+
+            border border-machine-grey/25
+            bg-obsidian/80
+            backdrop-blur-xs
+          "
+        >
           {/* COPYRIGHT */}
-          <div className="
-            terminal-cell
-            terminal-divider-y
-            !pl-0
-          ">
-
+          <div
+            className="
+              terminal-cell
+              terminal-divider-y
+              flex items-center
+            "
+          >
             <span className="terminal-meta">
               © 2026 ARTHUR DC RAMOS
             </span>
-
           </div>
 
           {/* DISCIPLINES */}
-          <div className="
-            terminal-cell
-            md:terminal-divider-y
-          ">
-
-            <span className="
-              font-mono text-[9px]
-              tracking-wider
-              text-warm-ash/50
-            ">
+          <div
+            className="
+              terminal-cell
+              md:terminal-divider-y
+              flex items-center
+            "
+          >
+            <span
+              className="
+                font-mono text-[9px]
+                tracking-wider
+                text-warm-ash/50
+              "
+            >
               SOFTWARE / DESIGN / ENGINEERING
             </span>
-
           </div>
 
           {/* STATUS */}
-          <div className="
-            hidden md:flex
-            items-center justify-end
-            terminal-cell
-            !pr-0
-          ">
-
+          <div
+            className="
+              hidden md:flex
+              items-center justify-end
+              terminal-cell
+            "
+          >
             <span className="terminal-status text-signal-green">
-
-              <span className="
-                h-1.5 w-1.5
-                bg-signal-green
-              "/>
+              <span
+                className="
+                  h-1.5 w-1.5
+                  bg-signal-green
+                "
+              />
 
               CORE / ONLINE
-
             </span>
-
           </div>
-
         </div>
 
       </div>

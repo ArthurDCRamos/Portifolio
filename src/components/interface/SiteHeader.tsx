@@ -1,17 +1,18 @@
 
+"use client";
+
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
-export type ActivePage =
-  | "home"
-  | "projects"
-  | "about"
-  | "contact";
+export type ActivePage = "home" | "projects" | "about" | "contact";
 
 interface SiteHeaderProps {
   activePage: ActivePage;
   variant?: "overlay" | "solid";
 }
+
+type DropdownSection = "nav" | "network" | "contact" | null;
 
 type HeaderIconName =
   | "github"
@@ -20,41 +21,51 @@ type HeaderIconName =
   | "mail"
   | "whatsapp";
 
-const navigation = [
+// ============================================================
+// DATA
+// ============================================================
+
+const navigation: {
+  label: string;
+  href: string;
+  id: ActivePage;
+}[] = [
   { label: "HOME", href: "/", id: "home" },
   { label: "PROJECTS", href: "/projects/", id: "projects" },
   { label: "ABOUT", href: "/about/", id: "about" },
   { label: "CONTACT", href: "/contact/", id: "contact" },
-] as const;
+];
 
-const networks: {
+interface ExternalItem {
   label: string;
   href: string;
   icon: HeaderIconName;
-}[] = [
+  description?: string;
+  newTab?: boolean;
+}
+
+const networks: ExternalItem[] = [
   {
     label: "GitHub",
     href: "https://github.com/ArthurDCRamos",
     icon: "github",
+    newTab: true,
   },
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/arthur-das-chagas-ramos-b28597203/",
     icon: "linkedin",
+    newTab: true,
   },
   {
     label: "Behance",
     href: "https://www.behance.net/arthurdascha",
     icon: "behance",
+    newTab: true,
   },
 ];
 
-const contacts: {
-  label: string;
-  href: string;
-  icon: HeaderIconName;
-  description: string;
-}[] = [
+const contacts: ExternalItem[] = [
   {
     label: "Gmail",
     href: "mailto:arthurdc.ramos@gmail.com",
@@ -72,8 +83,140 @@ const contacts: {
     href: "https://wa.me/5511939264421",
     icon: "whatsapp",
     description: "Entrar em contato pelo WhatsApp",
+    newTab: true,
   },
 ];
+
+// ============================================================
+// REUSABLE DROPDOWN
+// ============================================================
+
+interface HeaderDropdownProps {
+  label: string;
+  code: string;
+  isOpen: boolean;
+  panelId: string;
+  onToggle: () => void;
+  wrapperClassName: string;
+  buttonGap?: string;
+  labelClassName?: string;
+  panelClassName: string;
+  children: ReactNode;
+}
+
+function HeaderDropdown({
+  label,
+  code,
+  isOpen,
+  panelId,
+  onToggle,
+  wrapperClassName,
+  buttonGap = "gap-2",
+  labelClassName = "terminal-label",
+  panelClassName,
+  children,
+}: HeaderDropdownProps) {
+  return (
+    <div className={`relative flex items-stretch ${wrapperClassName}`}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? panelId : undefined}
+        aria-haspopup="true"
+        className={`
+          terminal-cell
+          w-full
+          flex items-center justify-between ${buttonGap}
+          cursor-pointer
+          transition-colors
+          ${
+            isOpen
+              ? "bg-graphite/70"
+              : "hover:bg-graphite/45"
+          }
+        `}
+      >
+        <span className={labelClassName}>
+          {label} / {code}
+        </span>
+
+        <span className="terminal-label shrink-0">
+          {isOpen ? "[-]" : "[+]"}
+        </span>
+      </button>
+
+      {isOpen && (
+        <div
+          id={panelId}
+          className={`
+            terminal-frame
+            absolute top-full z-40
+            bg-obsidian/95
+            terminal-cell
+            ${panelClassName}
+          `}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// REUSABLE EXTERNAL LINK
+// ============================================================
+
+function HeaderExternalLink({
+  item,
+  onNavigate,
+}: {
+  item: ExternalItem;
+  onNavigate: () => void;
+}) {
+  return (
+    <a
+      href={item.href}
+      target={item.newTab ? "_blank" : undefined}
+      rel={item.newTab ? "noopener noreferrer" : undefined}
+      aria-label={item.description ?? `Abrir ${item.label}`}
+      title={item.description ?? item.label}
+      onClick={onNavigate}
+      className="group flex w-fit items-center gap-2"
+    >
+      <span
+        className="
+          flex h-8 w-8 shrink-0
+          items-center justify-center
+          border border-machine-grey/30
+          text-warm-ash/65
+          transition-colors
+          group-hover:border-industrial-amber
+          group-hover:bg-graphite/40
+          group-hover:text-industrial-amber
+        "
+      >
+        <HeaderIcon name={item.icon} />
+      </span>
+
+      <span
+        className="
+          font-sans text-xs
+          text-warm-ash/65
+          transition-colors
+          group-hover:text-warm-ash
+        "
+      >
+        {item.label}
+      </span>
+    </a>
+  );
+}
+
+// ============================================================
+// ICON SYSTEM
+// ============================================================
 
 function HeaderIcon({ name }: { name: HeaderIconName }) {
   const common = {
@@ -133,27 +276,97 @@ function HeaderIcon({ name }: { name: HeaderIconName }) {
           <path d="m3 7 9 6 9-6" />
         </svg>
       );
+
+    default:
+      return null;
   }
 }
+
+// ============================================================
+// MAIN HEADER
+// ============================================================
 
 export default function SiteHeader({
   activePage,
   variant = "solid",
 }: SiteHeaderProps) {
+  const [openSection, setOpenSection] =
+    useState<DropdownSection>(null);
+
+  const headerRef = useRef<HTMLElement | null>(null);
+  const headerId = useId();
+
+  const dropdownIds = {
+    nav: `${headerId}-dropdown-nav`,
+    network: `${headerId}-dropdown-network`,
+    contact: `${headerId}-dropdown-contact`,
+  };
+
+  const toggleSection = (section: Exclude<DropdownSection, null>) => {
+    setOpenSection((prev) =>
+      prev === section ? null : section
+    );
+  };
+
+  const closeDropdown = () => {
+    setOpenSection(null);
+  };
+
+  // ==========================================================
+  // INTERACTION CONTROL
+  // ==========================================================
+
+  useEffect(() => {
+    if (!openSection) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpenSection(null);
+      }
+    }
+
+    function handlePointerDown(e: PointerEvent) {
+      if (
+        headerRef.current &&
+        e.target instanceof Node &&
+        !headerRef.current.contains(e.target)
+      ) {
+        setOpenSection(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [openSection]);
+
+  // ==========================================================
+  // LAYOUT
+  // ==========================================================
+
   const position =
     variant === "overlay"
       ? "absolute inset-x-0 top-0"
       : "relative";
 
   return (
-    <header className={`z-30 w-full ${position}`}>
+    <header
+      ref={headerRef}
+      className={`z-30 w-full ${position}`}
+    >
       {/* TERMINAL FRAME */}
+
       <div
         className="
-          portfolio-grid
+          grid portfolio-grid
           relative
           border border-machine-grey/25
-          bg-transparent
+          bg-obsidian/80
+          backdrop-blur-xs
           grid-cols-4
           md:grid-cols-8
           lg:grid-cols-12
@@ -162,6 +375,7 @@ export default function SiteHeader({
         "
       >
         {/* IDENTITY */}
+
         <Link
           href="/"
           aria-label="Arthur DC Ramos - Home"
@@ -200,39 +414,40 @@ export default function SiteHeader({
             >
               ARTHUR DC RAMOS
             </span>
-
           </span>
         </Link>
 
-        {/* INFORMATION SYSTEM */}
+        {/* INFORMATION SYSTEM (alinhado na metade direita do grid 12 no lg) */}
+
         <div
           className="
             col-span-4
-            md:col-span-5
-            lg:col-span-8
+            md:col-start-4 md:col-span-5
+            lg:col-start-7 lg:col-span-6
             grid grid-cols-4
-            md:grid-cols-5
-            lg:grid-cols-8
+            md:grid-cols-6
+            lg:grid-cols-6
           "
         >
           {/* NAVIGATION */}
-          <div
-            className="
+
+          <HeaderDropdown
+            label="NAV"
+            code="01"
+            isOpen={openSection === "nav"}
+            panelId={dropdownIds.nav}
+            onToggle={() => toggleSection("nav")}
+            wrapperClassName="
               col-span-2
               md:col-span-2
-              lg:col-span-3
-              terminal-cell
-              flex flex-col gap-3
+              lg:col-span-2
               border-r border-machine-grey/25
             "
+            panelClassName="left-[-1px] right-[-1px]"
           >
-            <span className="terminal-label">
-              NAV / 01
-            </span>
-
             <nav
               aria-label="Main navigation"
-              className="grid grid-cols-1 gap-2"
+              className="grid grid-cols-1 gap-2.5"
             >
               {navigation.map((item) => {
                 const active = activePage === item.id;
@@ -242,6 +457,7 @@ export default function SiteHeader({
                     key={item.id}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
+                    onClick={closeDropdown}
                     className={`
                       terminal-link
                       flex w-fit items-center gap-2
@@ -263,133 +479,78 @@ export default function SiteHeader({
                         }
                       `}
                     />
+
                     {item.label}
                   </Link>
                 );
               })}
             </nav>
-          </div>
+          </HeaderDropdown>
 
           {/* NETWORK */}
-          <div
-            className="
-              col-span-1
-              md:col-span-1
-              lg:col-span-2
-              terminal-cell
-              flex flex-col gap-3
-              border-r border-machine-grey/25
-            "
-          >
-            <span className="terminal-label">
-              NETWORK / 02
-            </span>
 
-            <div className="flex flex-col gap-2">
-              {networks.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Abrir ${item.label}`}
-                  title={item.label}
-                  className="group flex w-fit items-center gap-2"
-                >
-                  <span
-                    className="
-                      flex h-8 w-8 shrink-0
-                      items-center justify-center
-                      border border-machine-grey/30
-                      text-warm-ash/65
-                      transition-colors
-                      group-hover:border-industrial-amber
-                      group-hover:bg-graphite/40
-                      group-hover:text-industrial-amber
-                    "
-                  >
-                    <HeaderIcon name={item.icon} />
-                  </span>
-
-                  <span
-                    className="
-                      hidden font-sans text-xs
-                      text-warm-ash/65
-                      transition-colors
-                      group-hover:text-warm-ash
-                      lg:inline
-                    "
-                  >
-                    {item.label}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* CONTACT */}
-          <div
-            className="
+          <HeaderDropdown
+            label="NETWORK"
+            code="02"
+            isOpen={openSection === "network"}
+            panelId={dropdownIds.network}
+            onToggle={() => toggleSection("network")}
+            wrapperClassName="
               col-span-1
               md:col-span-2
-              lg:col-span-3
-              terminal-cell
-              flex flex-col gap-3
+              lg:col-span-2
+              border-r border-machine-grey/25
+            "
+            buttonGap="gap-1.5"
+            labelClassName="terminal-label min-w-0 truncate"
+            panelClassName="
+              right-[-1px]
+              left-auto md:left-[-1px]
+              min-w-[180px]
             "
           >
-            <span className="terminal-label">
-              CONTACT / 03
-            </span>
-
             <div className="flex flex-col gap-2">
-              {contacts.map((item) => (
-                <a
+              {networks.map((item) => (
+                <HeaderExternalLink
                   key={item.label}
-                  href={item.href}
-                  target={
-                    item.icon === "whatsapp"
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel={
-                    item.icon === "whatsapp"
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  aria-label={item.description}
-                  title={item.description}
-                  className="group flex w-fit items-center gap-2"
-                >
-                  <span
-                    className="
-                      flex h-8 w-8 shrink-0
-                      items-center justify-center
-                      border border-machine-grey/30
-                      text-warm-ash/65
-                      transition-colors
-                      group-hover:border-industrial-amber
-                      group-hover:bg-graphite/40
-                      group-hover:text-industrial-amber
-                    "
-                  >
-                    <HeaderIcon name={item.icon} />
-                  </span>
-
-                  <span
-                    className="
-                      hidden font-sans text-xs
-                      text-warm-ash/65
-                      transition-colors
-                      group-hover:text-warm-ash
-                      lg:inline
-                    "
-                  >
-                    {item.label}
-                  </span>
-                </a>
+                  item={item}
+                  onNavigate={closeDropdown}
+                />
               ))}
             </div>
-          </div>
+          </HeaderDropdown>
+
+          {/* CONTACT */}
+
+          <HeaderDropdown
+            label="CONTACT"
+            code="03"
+            isOpen={openSection === "contact"}
+            panelId={dropdownIds.contact}
+            onToggle={() => toggleSection("contact")}
+            wrapperClassName="
+              col-span-1
+              md:col-span-2
+              lg:col-span-2
+            "
+            buttonGap="gap-1.5"
+            labelClassName="terminal-label min-w-0 truncate"
+            panelClassName="
+              right-[-1px]
+              left-auto md:left-[-1px]
+              min-w-[180px]
+            "
+          >
+            <div className="flex flex-col gap-2">
+              {contacts.map((item) => (
+                <HeaderExternalLink
+                  key={item.label}
+                  item={item}
+                  onNavigate={closeDropdown}
+                />
+              ))}
+            </div>
+          </HeaderDropdown>
         </div>
       </div>
     </header>

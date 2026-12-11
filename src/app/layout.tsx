@@ -3,7 +3,7 @@ import {
   Inter,
   Space_Grotesk,
 } from "next/font/google";
-
+import { Barlow } from "next/font/google";
 import "./globals.css";
 
 const ibmPlex = IBM_Plex_Mono({
@@ -15,6 +15,13 @@ const ibmPlex = IBM_Plex_Mono({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+const barlow = Barlow({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-barlow",
+  display: "swap",
 });
 
 const spaceGrotesk = Space_Grotesk({
@@ -31,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${ibmPlex.variable} ${inter.variable} ${spaceGrotesk.variable}`}
+      className={`${ibmPlex.variable} ${inter.variable} ${spaceGrotesk.variable} ${barlow.variable}`}
     >
       <body>{children}</body>
     </html>
