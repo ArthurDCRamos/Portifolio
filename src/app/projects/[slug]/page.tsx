@@ -1,11 +1,11 @@
-
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import SiteLayout from "@/components/interface/SiteLayout";
 import ProjectPageContent from "./ProjectPageContent";
 
-import { projects } from "@/data/projects";
+import { projects as fallbackProjects } from "@/data/projects";
+import { fetchGitHubRepos } from "@/lib/github";
 
 interface ProjectPageProps {
   params: Promise<{
@@ -13,9 +13,21 @@ interface ProjectPageProps {
   }>;
 }
 
-export function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug,
+const GITHUB_USERNAME = "ArthurDCRamos";
+
+export async function generateStaticParams() {
+  const projects = await fetchGitHubRepos({
+    username: GITHUB_USERNAME,
+    includeReadme: false,
+    fallbackProjects,
+  });
+
+  const source = projects.length > 0 ? projects : fallbackProjects;
+
+  return source
+    .filter((project) => Boolean(project.slug))
+    .map ((project) => ({
+      slug: project.slug,
   }));
 }
 
@@ -24,9 +36,13 @@ export async function generateMetadata({
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
 
-  const project = projects.find(
-    (item) => item.slug === slug
-  );
+  const projects = await fetchGitHubRepos({
+    username: GITHUB_USERNAME,
+    includeReadme: false,
+    fallbackProjects,
+  });
+
+  const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
     return {

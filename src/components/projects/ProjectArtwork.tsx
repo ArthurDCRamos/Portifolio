@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import type { Project } from "@/types/project";
 
@@ -52,7 +51,9 @@ export default function ProjectArtwork({
   project,
   className = "",
 }: ProjectArtworkProps) {
-  const theme = themes[project.visual];
+  const theme = themes[project.visual] ?? themes.amber;
+  const initial = project.title?.trim().charAt(0).toUpperCase() || "#";
+  const categoryLabel = (project.category || "REPOSITORY").toUpperCase();
 
   return (
     <div
@@ -144,7 +145,7 @@ export default function ProjectArtwork({
             "
             style={{ color: theme.accent }}
           >
-            {project.title.charAt(0)}
+            {initial}
           </span>
         </>
       )}
@@ -167,7 +168,7 @@ export default function ProjectArtwork({
           "
           style={{ color: theme.accent }}
         >
-          {project.category.toUpperCase()}
+          {categoryLabel}
         </span>
 
         <span className="

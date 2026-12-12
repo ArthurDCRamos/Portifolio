@@ -1,4 +1,3 @@
-
 import type { Project } from "@/types/project";
 import ProjectCard from "./ProjectCard";
 
@@ -39,10 +38,12 @@ export default function ProjectGrid({
       <div className="
         portfolio-grid
         grid-cols-1
-        md:grid-cols-2
-        gap-x-8
-        gap-y-12
-        py-6 md:py-8
+        sm:grid-cols-2
+        lg:grid-cols-3
+        xl:grid-cols-4
+        gap-4
+        lg:gap-6
+        py-4
       ">
 
         {projects.map((project, index) => (
@@ -51,13 +52,13 @@ export default function ProjectGrid({
             className="
               min-w-0
               border-t border-machine-grey/20
-              pt-4
+              pt-3
             "
           >
 
             {/* PROJECT IDENTIFIER */}
             <div className="
-              mb-4
+              mb-2
               flex items-center justify-between
             ">
 

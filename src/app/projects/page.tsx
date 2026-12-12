@@ -1,17 +1,23 @@
-
 import type { Metadata } from "next";
 
 import SiteLayout from "@/components/interface/SiteLayout";
 import ProjectGrid from "@/components/projects/ProjectGrid";
 
-import { projects } from "@/data/projects";
+import { projects as localProjects } from "@/data/projects";
+import { fetchGitHubRepos } from "@/lib/github";
 
 export const metadata: Metadata = {
   title: "Projects | Arthur DC Ramos",
   description: "Projetos de desenvolvimento, engenharia e design.",
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await fetchGitHubRepos({
+    username: "ArthurDCRamos",
+    includeReadme: false,
+    fallbackProjects: localProjects,
+  });
+
   const projectCount = String(projects.length).padStart(2, "0");
 
   return (

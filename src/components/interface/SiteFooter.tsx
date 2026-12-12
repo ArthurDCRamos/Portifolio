@@ -55,7 +55,7 @@ export default function SiteFooter() {
       {/* DECORATIVE PNG OVERLAY */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <Image
-          src="/images/footer-overlay.png"
+          src="/Portifolio/images/footer-overlay.png"
           alt=""
           fill
           sizes="100vw"

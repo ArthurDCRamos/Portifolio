@@ -154,6 +154,7 @@ function HeaderDropdown({
             absolute top-full z-40
             bg-obsidian/95
             terminal-cell
+            shadow-[8px_8px_0_rgba(0,0,0,0.40)]
             ${panelClassName}
           `}
         >

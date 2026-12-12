@@ -55,6 +55,7 @@ export default function HomeHero() {
             relative
             border border-industrial-amber/100
             bg-obsidian/55
+            shadow-[8px_8px_0_rgba(0,0,0,0.45)]
           ">
 
             {/* PANEL HEADER / LABEL */}
@@ -184,8 +185,10 @@ export default function HomeHero() {
             border border-machine-grey/25
             bg-obsidian/80
             backdrop-blur-xs
+            shadow-[8px_8px_0_rgba(0,0,0,0.40)]
           "
         >
+
           {/* COPYRIGHT */}
           <div
             className="
@@ -237,6 +240,7 @@ export default function HomeHero() {
               CORE / ONLINE
             </span>
           </div>
+
         </div>
 
       </div>

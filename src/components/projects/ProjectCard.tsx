@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 import type { Project } from "@/types/project";
@@ -22,6 +21,9 @@ export default function ProjectCard({
     variant === "carousel"
       ? "w-[min(82vw,400px)] shrink-0 snap-start"
       : "w-full";
+
+  const statusKey =
+    project.status in statusLabels ? project.status : "completed";
 
   return (
     <article
@@ -63,14 +65,14 @@ export default function ProjectCard({
 
           <span className={`
             shrink-0
-            mr- mt-
+            mr-2 mt-2
             border border-machine-grey/25
             !rounded-none
             px-2 py-1
             font-mono text-[9px]
-            ${statusStyles[project.status]}
+            ${statusStyles[statusKey]}
           `}>
-            {statusLabels[project.status]}
+            {statusLabels[statusKey]}
           </span>
 
         </div>
@@ -107,6 +109,7 @@ export default function ProjectCard({
             className="
               mt-3
               h-28
+              overflow-y-auto
               pr-2
               scrollbar-thin
               scrollbar-thumb-industrial-amber/40
@@ -120,7 +123,7 @@ export default function ProjectCard({
                 text-warm-ash/50
               "
             >
-              {project.summary}
+              {project.summary || "Sem descrição informada no repositório."}
             </p>
           </div>
 
