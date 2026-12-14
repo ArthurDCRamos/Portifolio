@@ -5,7 +5,10 @@ import SiteLayout from "@/components/interface/SiteLayout";
 import ProjectPageContent from "./ProjectPageContent";
 
 import { projects as fallbackProjects } from "@/data/projects";
-import { fetchGitHubRepos } from "@/lib/github";
+import {
+  fetchGitHubProjectBySlug,
+  fetchGitHubRepos,
+} from "@/lib/github";
 
 interface ProjectPageProps {
   params: Promise<{
@@ -26,9 +29,9 @@ export async function generateStaticParams() {
 
   return source
     .filter((project) => Boolean(project.slug))
-    .map ((project) => ({
+    .map((project) => ({
       slug: project.slug,
-  }));
+    }));
 }
 
 export async function generateMetadata({
@@ -36,13 +39,11 @@ export async function generateMetadata({
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
 
-  const projects = await fetchGitHubRepos({
+  const project = await fetchGitHubProjectBySlug({
     username: GITHUB_USERNAME,
-    includeReadme: false,
+    slug,
     fallbackProjects,
   });
-
-  const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
     return {
@@ -56,179 +57,60 @@ export async function generateMetadata({
   };
 }
 
-/* =========================================
-   PROJECT LOADING INTERFACE
-========================================= */
-
 function ProjectLoading() {
   return (
     <section className="w-full py-8 md:py-12 lg:py-16">
-
-      <div className="
-        portfolio-grid
-        grid-cols-4
-        md:grid-cols-8
-        lg:grid-cols-12
-      ">
-
-        <div className="
-          col-span-4
-          md:col-span-8
-          lg:col-span-12
-          relative
-          overflow-hidden
-          border border-industrial-amber/80
-          bg-obsidian/35
-        ">
-
-          {/* TOP LABEL */}
-          <div className="
-            flex min-h-8
-            items-start justify-between
-            gap-3
-          ">
-
-            <span className="
-              -ml-px -mt-px
-              inline-flex w-fit
-              shrink
-              bg-industrial-amber
-              px-3 py-2
-              font-mono
-              text-[9px]
-              leading-none
-              tracking-widest
-              text-obsidian
-            ">
+      <div className="portfolio-grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12">
+        <div className="col-span-4 md:col-span-8 lg:col-span-12 relative overflow-hidden border border-industrial-amber/80 bg-obsidian/35">
+          <div className="flex min-h-8 items-start justify-between gap-3">
+            <span className="-ml-px -mt-px inline-flex w-fit shrink bg-industrial-amber px-3 py-2 font-mono text-[9px] leading-none tracking-widest text-obsidian">
               PROJECT INITIALIZATION / 001
             </span>
-
-            <span className="
-              shrink-0
-              px-3 pt-2
-              terminal-meta
-            ">
+            <span className="shrink-0 px-3 pt-2 terminal-meta">
               PRJ / LOAD
             </span>
-
           </div>
 
-          {/* LOADING CONTENT */}
           <div className="terminal-cell">
+            <div className="h-3 w-32 animate-pulse bg-graphite" />
+            <div className="mt-6 h-12 max-w-md w-full animate-pulse bg-graphite" />
+            <div className="mt-4 h-3 max-w-xl w-full animate-pulse bg-graphite" />
 
-            <div className="
-              h-3 w-32
-              animate-pulse
-              bg-graphite
-            "/>
-
-            <div className="
-              mt-6 h-12
-              max-w-md w-full
-              animate-pulse
-              bg-graphite
-            "/>
-
-            <div className="
-              mt-4 h-3
-              max-w-xl w-full
-              animate-pulse
-              bg-graphite
-            "/>
-
-            {/* ARTWORK PLACEHOLDER */}
-            <div className="
-              relative
-              mt-12
-              aspect-[16/8]
-              w-full
-              border border-machine-grey/20
-              bg-graphite/50
-              animate-pulse
-            ">
-
-              <div className="
-                absolute inset-0
-                flex flex-col
-                items-center justify-center
-                gap-3
-              ">
-
-                <span className="
-                  font-display
-                  text-4xl
-                  text-industrial-amber/40
-                ">
+            <div className="relative mt-12 aspect-[16/8] w-full border border-machine-grey/20 bg-graphite/50 animate-pulse">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                <span className="font-display text-4xl text-industrial-amber/40">
                   ∩
                 </span>
-
                 <span className="terminal-meta">
                   INITIALIZING PROJECT ARTWORK
                 </span>
-
               </div>
 
-              <div className="
-                absolute bottom-0 left-0 right-0
-                border-t border-machine-grey/20
-                px-4 py-3
-              ">
-
-                <span className="terminal-meta">
-                  ASSET / PENDING
-                </span>
-
+              <div className="absolute bottom-0 left-0 right-0 border-t border-machine-grey/20 px-4 py-3">
+                <span className="terminal-meta">ASSET / PENDING</span>
               </div>
-
             </div>
-
           </div>
 
-          {/* LOADING FOOTER */}
-          <div className="
-            flex items-center justify-between
-            gap-4
-            border-t border-industrial-amber/30
-            px-4 py-3
-          ">
-
-            <span className="terminal-meta">
-              PROJECT ARCHIVE
-            </span>
-
+          <div className="flex items-center justify-between gap-4 border-t border-industrial-amber/30 px-4 py-3">
+            <span className="terminal-meta">PROJECT ARCHIVE</span>
             <span className="terminal-status text-signal-green">
-              <span className="
-                h-1.5 w-1.5
-                animate-pulse
-                bg-signal-green
-              "/>
+              <span className="h-1.5 w-1.5 animate-pulse bg-signal-green" />
               CORE / INITIALIZING
             </span>
-
           </div>
-
         </div>
-
       </div>
-
     </section>
   );
 }
 
-/* =========================================
-   PROJECT PAGE
-========================================= */
-
-export default function ProjectPage({
-  params,
-}: ProjectPageProps) {
+export default function ProjectPage({ params }: ProjectPageProps) {
   return (
     <SiteLayout activePage="projects">
-
       <Suspense fallback={<ProjectLoading />}>
         <ProjectPageContent params={params} />
       </Suspense>
-
     </SiteLayout>
   );
 }

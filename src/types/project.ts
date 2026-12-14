@@ -18,6 +18,13 @@ export interface ProjectArchitecture {
   name: string;
   responsibility: string;
 }
+export interface ReadmeSection {
+  id: string;
+  code: string;
+  label: string;
+  title: string;
+  html: string;
+}
 
 export interface Project {
   id: string;
@@ -25,6 +32,7 @@ export interface Project {
   title: string;
   category: string;
   status: ProjectStatus;
+  readmeSections?: ReadmeSection[];
   year: string;
 
   summary: string;
@@ -38,6 +46,7 @@ export interface Project {
   cover?: string;
 
   overview: string;
+  overviewHtml?: string;
   challenge: string;
   solution: string;
 

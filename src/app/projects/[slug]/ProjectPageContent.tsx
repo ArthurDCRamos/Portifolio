@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { projects as fallbackProjects } from "@/data/projects";
-import { fetchGitHubRepos } from "@/lib/github";
+import { fetchGitHubProjectBySlug } from "@/lib/github";
 import ProjectDetail from "@/components/projects/ProjectDetail";
 
 interface ProjectPageContentProps {
@@ -17,15 +17,11 @@ export default async function ProjectPageContent({
 }: ProjectPageContentProps) {
   const { slug } = await params;
 
-  const projects = await fetchGitHubRepos({
+  const project = await fetchGitHubProjectBySlug({
     username: GITHUB_USERNAME,
-    includeReadme: true, // puxa o README.md do repo para o detalhe do projeto
+    slug,
     fallbackProjects,
   });
-
-  const project = projects.find(
-    (item) => item.slug === slug
-  );
 
   if (!project) {
     notFound();

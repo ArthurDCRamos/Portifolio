@@ -1,4 +1,3 @@
-
 name: Deploy Portfolio to GitHub Pages
 
 on:
@@ -36,6 +35,7 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: "true"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Disable Jekyll
         run: touch out/.nojekyll
