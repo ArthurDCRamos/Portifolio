@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: "Arthur DC Ramos",
   description:
     "Portfólio de Arthur DC Ramos. Desenvolvedor de software · Design gráfico · Modelagem 3D",
+    alternates: {
+    canonical: "https://arthurdcramos.github.io/Portifolio/",
+  },
 };
 
 const ibmPlex = IBM_Plex_Mono({
