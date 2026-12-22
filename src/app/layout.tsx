@@ -5,6 +5,13 @@ import {
 } from "next/font/google";
 import { Barlow } from "next/font/google";
 import "./globals.css";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Arthur DC Ramos",
+  description:
+    "Portfólio de Arthur DC Ramos. Desenvolvedor de software · Design gráfico · Modelagem 3D",
+};
 
 const ibmPlex = IBM_Plex_Mono({
   subsets: ["latin"],

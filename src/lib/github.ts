@@ -49,6 +49,37 @@ export interface FetchGitHubProjectBySlugOptions {
   fallbackProjects?: Project[];
 }
 
+export type ContributionDay = {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+};
+
+type ContributionApiResponse = {
+  total?: { lastYear?: number };
+  contributions?: ContributionDay[];
+};
+
+export async function fetchGithubContributions(username: string): Promise<{
+  days: ContributionDay[];
+  total: number;
+}> {
+  const res = await fetch(
+    `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`
+  );
+
+  if (!res.ok) {
+    throw new Error(`GitHub contributions HTTP ${res.status}`);
+  }
+
+  const data = (await res.json()) as ContributionApiResponse;
+
+  return {
+    days: (data.contributions ?? []).slice(-364),
+    total: data.total?.lastYear ?? 0,
+  };
+}
+
 interface ParsedBlock {
   title: string;
   html: string;

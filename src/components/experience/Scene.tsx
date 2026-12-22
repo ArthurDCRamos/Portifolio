@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as THREE from "three";
 
 /* =========================================================
-   CORE / NEURAL ENTITY — v1.09 (OPTIMIZED)
+   CORE / NEURAL ENTITY — (UNIFIED FLOW + DISPOSE)
 ========================================================= */
 
 const PALETTE = {
@@ -21,14 +21,22 @@ const HDR_RED = new THREE.Color(1.25, 0.15, 0.055);
 const HDR_PALE = new THREE.Color(1.20, 0.82, 0.48);
 
 const NODE_COUNT = 340;
-const EDGE_COUNT = 1250;
+const EDGE_COUNT = 1200;
 const PARTICLE_COUNT = 1200;
+
+const MAX_FLOW_PARTICLES = 1200;
+
 const DISSOLVE_GROUP_COUNT = 8;
 const EMBERS_PER_GROUP = 20;
 const DISSOLVE_CYCLE_SECONDS = 18;
 
 const NODE_MOTION_TIME_SCALE = 0.15;
 const PRIMARY_NODE_COUNT = 220;
+
+/* MEDIDA DE SEGURANÇA CONTRA OVER GPU */
+
+const MAX_FPS = 60;
+const FRAME_INTERVAL = 1000 / MAX_FPS;
 
 const CORE_TARGET = new THREE.Vector3(0, 0, 0);
 const CORE_PULL_STRENGTH = 0.92;
@@ -958,7 +966,11 @@ function GraphLineMaterial({
   dissolving,
 }: GraphLineMaterialProps) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
-
+  useEffect(() => {
+  return () => {
+    materialRef.current?.dispose();
+  };
+}, []);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -990,6 +1002,7 @@ function GraphLineMaterial({
       toneMapped={false}
     />
   );
+  
 }
 
 function GraphNodeMaterial({
@@ -998,7 +1011,11 @@ function GraphNodeMaterial({
   dissolving,
 }: GraphNodeMaterialProps) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
-
+  useEffect(() => {
+  return () => {
+    materialRef.current?.dispose();
+  };
+}, []);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -1042,6 +1059,11 @@ function DissolutionEmbers({
   geometry: THREE.BufferGeometry;
 }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
+  useEffect(() => {
+  return () => {
+    materialRef.current?.dispose();
+  };
+}, []);
   const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
 
   useFrame((state) => {
@@ -1070,8 +1092,15 @@ function DissolutionEmbers({
    BACKGROUND AURA
 ========================================================= */
 
-function CoreAura() {
+function CoreAura({
+  position,
+  scale,
+}: {
+  position: [number, number, number];
+  scale: number;
+}) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
+  const geometry = useMemo(() => new THREE.PlaneGeometry(13.8, 7.8), []);
   const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
 
   useFrame((state) => {
@@ -1080,9 +1109,20 @@ function CoreAura() {
     }
   });
 
+  useEffect(() => {
+    return () => {
+      materialRef.current?.dispose();
+      geometry.dispose();
+    };
+  }, [geometry]);
+
   return (
-    <mesh position={[0, 0, -2.35]} renderOrder={-2}>
-      <planeGeometry args={[7.8, 7.8]} />
+    <mesh
+      geometry={geometry}
+      position={[position[0], position[1], -2.35]}
+      scale={scale}
+      renderOrder={-2}
+    >
       <shaderMaterial
         ref={materialRef}
         uniforms={uniforms}
@@ -1122,6 +1162,12 @@ function BackgroundField() {
     return result;
   }, []);
 
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
   const pointsRef = useRef<THREE.Points>(null);
 
   useFrame((state, delta) => {
@@ -1145,7 +1191,7 @@ function BackgroundField() {
 }
 
 /* =========================================================
-   ANIMATED SIGNALS — CACHED PER-NODE PER FRAME
+   ANIMATED SIGNALS — UNIFIED SINGLE-BUFFER FLOW
 ========================================================= */
 
 function computeAnimatedNodeBuffer(
@@ -1198,94 +1244,138 @@ function computeAnimatedNodeBuffer(
   }
 }
 
-type ParticleFlowProps = {
+type UnifiedFlowProps = {
   network: NetworkData;
-  count: number;
-  color: THREE.Color;
-  size: number;
-  speedMin: number;
-  speedMax: number;
+  totalCount: number;
+  highlightCount: number;
 };
 
-function ParticleFlow({
+function UnifiedParticleFlow({
   network,
-  count,
-  color,
-  size,
-  speedMin,
-  speedMax,
-}: ParticleFlowProps) {
-  const { geometry, routes, nodePositions, posAttr } = useMemo(() => {
-    const validCount = Math.min(count, network.flowEdges.length * 4 || count);
-    const arr = new Float32Array(validCount * 3);
-    const attr = new THREE.BufferAttribute(arr, 3);
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute("position", attr);
+  totalCount,
+  highlightCount,
+}: UnifiedFlowProps) {
+  const {
+    geometry,
+    edgeIndices,
+    phases,
+    speeds,
+    reverseFlags,
+    posAttr,
+    nodePositions,
+  } = useMemo(() => {
+    const edgeLen = network.flowEdges.length;
+    const bounded = Math.min(
+      Math.max(0, Math.floor(totalCount)),
+      MAX_FLOW_PARTICLES
+    );
+    const validCount = edgeLen > 0 ? Math.min(bounded, edgeLen * 4) : 0;
 
-    const edgeLen = Math.max(1, network.flowEdges.length);
-    const routeList = Array.from({ length: validCount }, (_, index) => ({
-      edgeIndex:
-        (index * 37 + Math.floor(seeded(index + validCount) * edgeLen)) % edgeLen,
-      phase: seeded(index + validCount * 3),
-      speed: speedMin + seeded(index + validCount * 11) * (speedMax - speedMin),
-      reverse: index % 2 === 0,
-    }));
+    const positions = new Float32Array(validCount * 3);
+    const colors = new Float32Array(validCount * 3);
+    const posAttr = new THREE.BufferAttribute(positions, 3);
+    posAttr.setUsage(THREE.DynamicDrawUsage);
+
+    const edgeIndices = new Uint32Array(validCount);
+    const phases = new Float32Array(validCount);
+    const speeds = new Float32Array(validCount);
+    const reverseFlags = new Uint8Array(validCount);
+
+    const highlightStart = Math.max(0, validCount - highlightCount);
+
+    for (let i = 0; i < validCount; i++) {
+      const isHighlight = i >= highlightStart;
+      const speedMin = isHighlight ? 0.055 : 0.035;
+      const speedMax = isHighlight ? 0.15 : 0.12;
+      const col = isHighlight ? HDR_PALE : HDR_AMBER;
+
+      edgeIndices[i] =
+        (i * 37 + Math.floor(seeded(i + validCount) * edgeLen)) % edgeLen;
+      phases[i] = seeded(i + validCount * 3);
+      speeds[i] = speedMin + seeded(i + validCount * 11) * (speedMax - speedMin);
+      reverseFlags[i] = i % 2 === 0 ? 1 : 0;
+
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
+    }
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", posAttr);
+    geom.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geom.setDrawRange(0, validCount);
 
     return {
       geometry: geom,
-      routes: routeList,
+      edgeIndices,
+      phases,
+      speeds,
+      reverseFlags,
+      posAttr,
       nodePositions: new Float32Array(network.nodes.length * 3),
-      posAttr: attr,
     };
-  }, [count, network.flowEdges.length, network.nodes.length, speedMax, speedMin]);
+  }, [network, totalCount, highlightCount]);
 
-  const lastElapsedRef = useRef<number>(-1);
+  const material = useMemo(
+    () =>
+      new THREE.PointsMaterial({
+        vertexColors: true,
+        size: 0.03,
+        transparent: true,
+        opacity: 0.95,
+        sizeAttenuation: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      }),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [geometry, material]);
 
   useFrame((state) => {
-    if (network.flowEdges.length === 0) return;
-    const elapsed = state.clock.elapsedTime;
+    if (edgeIndices.length === 0 || network.flowEdges.length === 0) return;
 
-    if (lastElapsedRef.current !== elapsed) {
-      computeAnimatedNodeBuffer(network.nodes, elapsed, nodePositions);
-      lastElapsedRef.current = elapsed;
-    }
+    const elapsed = state.clock.elapsedTime;
+    computeAnimatedNodeBuffer(network.nodes, elapsed, nodePositions);
 
     const out = posAttr.array as Float32Array;
-
-    for (let i = 0; i < routes.length; i++) {
-      const route = routes[i];
-      const edge = network.flowEdges[route.edgeIndex];
+    for (let i = 0; i < edgeIndices.length; i++) {
+      const edge = network.flowEdges[edgeIndices[i]];
+      const o = i * 3;
+      if (!edge) {
+        out[o] = 0;
+        out[o + 1] = 0;
+        out[o + 2] = 0;
+        continue;
+      }
 
       const ia = edge.a * 3;
       const ib = edge.b * 3;
-
-      let progress = (route.phase + elapsed * route.speed) % 1;
+      let progress = (phases[i] + elapsed * speeds[i]) % 1;
       if (progress < 0) progress += 1;
-      if (route.reverse) progress = 1 - progress;
+      if (reverseFlags[i] === 1) progress = 1 - progress;
 
-      const o = i * 3;
-      out[o] = nodePositions[ia] + (nodePositions[ib] - nodePositions[ia]) * progress;
-      out[o + 1] = nodePositions[ia + 1] + (nodePositions[ib + 1] - nodePositions[ia + 1]) * progress;
-      out[o + 2] = nodePositions[ia + 2] + (nodePositions[ib + 2] - nodePositions[ia + 2]) * progress;
+      out[o] =
+        nodePositions[ia] +
+        (nodePositions[ib] - nodePositions[ia]) * progress;
+      out[o + 1] =
+        nodePositions[ia + 1] +
+        (nodePositions[ib + 1] - nodePositions[ia + 1]) * progress;
+      out[o + 2] =
+        nodePositions[ia + 2] +
+        (nodePositions[ib + 2] - nodePositions[ia + 2]) * progress;
     }
 
     posAttr.needsUpdate = true;
   });
 
-  return (
-    <points geometry={geometry} frustumCulled={false}>
-      <pointsMaterial
-        color={color}
-        size={size}
-        transparent
-        opacity={0.95}
-        sizeAttenuation
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        toneMapped={false}
-      />
-    </points>
-  );
+  return <points geometry={geometry} material={material} frustumCulled={false} />;
 }
 
 /* =========================================================
@@ -1294,7 +1384,27 @@ function ParticleFlow({
 
 function NetworkField() {
   const network = useMemo(() => createNetwork(), []);
-  const highlightCount = Math.min(96, Math.floor(PARTICLE_COUNT * 0.12));
+
+  const safeParticleCount = Math.min(
+    MAX_FLOW_PARTICLES,
+    Math.max(0, Math.floor(PARTICLE_COUNT))
+  );
+
+  const highlightCount = Math.min(96, Math.floor(safeParticleCount * 0.12));
+
+  useEffect(() => {
+    return () => {
+      network.nodeGeometry.dispose();
+      network.dissolvingNodeGeometry.dispose();
+      network.baseLines.dispose();
+      network.signalLines.dispose();
+      network.hotLines.dispose();
+      network.dissolvingBaseLines.dispose();
+      network.dissolvingSignalLines.dispose();
+      network.dissolvingHotLines.dispose();
+      network.emberGeometry.dispose();
+    };
+  }, [network]);
 
   return (
     <>
@@ -1340,22 +1450,10 @@ function NetworkField() {
 
       <DissolutionEmbers geometry={network.emberGeometry} />
 
-      <ParticleFlow
+      <UnifiedParticleFlow
         network={network}
-        count={PARTICLE_COUNT - highlightCount}
-        color={HDR_AMBER}
-        size={0.026}
-        speedMin={0.035}
-        speedMax={0.12}
-      />
-
-      <ParticleFlow
-        network={network}
-        count={highlightCount}
-        color={HDR_PALE}
-        size={0.038}
-        speedMin={0.055}
-        speedMax={0.15}
+        totalCount={safeParticleCount}
+        highlightCount={highlightCount}
       />
     </>
   );
@@ -1370,6 +1468,11 @@ function EnergyCore() {
   const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
   const groupRef = useRef<THREE.Group>(null);
 
+  useEffect(() => {
+  return () => {
+    materialRef.current?.dispose();
+  };
+}, []);
   useFrame((state, delta) => {
     const elapsed = state.clock.elapsedTime;
 
@@ -1491,7 +1594,7 @@ function SphericalLattice() {
           color={HDR_RED}
           wireframe
           transparent
-          opacity={2.575}
+          opacity={0.28}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
@@ -1508,6 +1611,12 @@ function SphericalLattice() {
 function CoreStructure() {
   const structureRef = useRef<THREE.Group>(null);
   const { size } = useThree();
+  const mobile = size.width < 768;
+
+  const basePosition: [number, number, number] = mobile
+    ? [0.58, 0.05, 0]
+    : [1.42, -0.02, 0];
+  const baseScale = mobile ? 0.67 : 1.0;
 
   useFrame((state, delta) => {
     const structure = structureRef.current;
@@ -1559,14 +1668,168 @@ function CoreStructure() {
   });
 
   return (
-    <group ref={structureRef}>
-      <CoreAura />
-      <BackgroundField />
-      <SphericalLattice />
-      <NetworkField />
-      <EnergyCore />
-    </group>
+    <>
+      <CoreAura position={basePosition} scale={baseScale} />
+      <group ref={structureRef}>
+        <BackgroundField />
+        <SphericalLattice />
+        <NetworkField />
+        <EnergyCore />
+      </group>
+    </>
   );
+}
+/* =========================================================
+   FRAME RATE LIMITER — MAX 60 FPS + IDLE PAUSE
+========================================================= */
+
+const IDLE_TIMEOUT_MS = 600000;
+const CONTEXT_RESTORE_COOLDOWN_MS = 1500;
+
+function FrameRateLimiter() {
+  const advanceFrame = useThree((state) => state.advance);
+  const gl = useThree((state) => state.gl);
+  
+
+  useEffect(() => {
+    let contextLost = false;
+    let isIdle = false;
+    let isRendering = false;
+    let isHidden = document.hidden;
+    let animationFrameId: number | null = null;
+    let idleTimerId: number | null = null;
+    let restoreTimerId: number | null = null;
+    let lastFrameTime = 0;
+
+    const clearIdleTimer = () => {
+      if (idleTimerId !== null) {
+        window.clearTimeout(idleTimerId);
+        idleTimerId = null;
+      }
+    };
+
+    const clearRestoreTimer = () => {
+      if (restoreTimerId !== null) {
+        window.clearTimeout(restoreTimerId);
+        restoreTimerId = null;
+      }
+    };
+
+    const stopLoop = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const startLoop = () => {
+      if (
+        animationFrameId === null &&
+        !contextLost &&
+        !isHidden &&
+        !isIdle
+      ) {
+        lastFrameTime = performance.now();
+        animationFrameId = requestAnimationFrame(tick);
+      }
+    };
+
+    const tick = (timestamp: number) => {
+      animationFrameId = null;
+
+      if (contextLost || isHidden || isIdle || isRendering) return;
+
+      const elapsed = timestamp - lastFrameTime;
+
+      if (elapsed >= FRAME_INTERVAL) {
+        lastFrameTime =
+          elapsed > 1000 ? timestamp : timestamp - (elapsed % FRAME_INTERVAL);
+
+        isRendering = true;
+        try {
+          advanceFrame(timestamp / 1000);
+        } finally {
+          isRendering = false;
+        }
+      }
+
+      if (!contextLost && !isHidden && !isIdle) {
+        animationFrameId = requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleIdleTimer = () => {
+      clearIdleTimer();
+      idleTimerId = window.setTimeout(() => {
+        isIdle = true;
+        stopLoop();
+      }, IDLE_TIMEOUT_MS);
+    };
+
+    const handleActivity = () => {
+      const wasIdle = isIdle;
+      isIdle = false;
+      scheduleIdleTimer();
+
+      if (wasIdle && !contextLost && !isHidden) {
+        startLoop();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      isHidden = document.hidden;
+      if (isHidden) {
+        stopLoop();
+      } else {
+        scheduleIdleTimer();
+        startLoop();
+      }
+    };
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      clearRestoreTimer();
+      contextLost = true;
+      stopLoop();
+    };
+
+    const handleContextRestored = () => {
+      clearRestoreTimer();
+      restoreTimerId = window.setTimeout(() => {
+        contextLost = false;
+        scheduleIdleTimer();
+        startLoop();
+      }, CONTEXT_RESTORE_COOLDOWN_MS);
+    };
+
+    const canvas = gl.domElement;
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored);
+
+    window.addEventListener("pointermove", handleActivity, { passive: true });
+    window.addEventListener("keydown", handleActivity);
+    window.addEventListener("scroll", handleActivity, { passive: true });
+    window.addEventListener("touchstart", handleActivity, { passive: true });
+
+    scheduleIdleTimer();
+    startLoop();
+
+    return () => {
+      stopLoop();
+      clearIdleTimer();
+      clearRestoreTimer();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
+      window.removeEventListener("pointermove", handleActivity);
+      window.removeEventListener("keydown", handleActivity);
+      window.removeEventListener("scroll", handleActivity);
+      window.removeEventListener("touchstart", handleActivity);
+    };
+  }, [advanceFrame, gl]);
+
+  return null;
 }
 
 /* =========================================================
@@ -1576,20 +1839,23 @@ function CoreStructure() {
 export default function Scene() {
   return (
     <Canvas
+      frameloop="never"
       camera={{
         position: [0, 0, 7.8],
         fov: 42,
         near: 0.1,
         far: 100,
       }}
-      dpr={[1, 1.5]}
+      dpr={[1, 1.25]}
       gl={{
         antialias: false,
         alpha: false,
-        powerPreference: "high-performance",
+        powerPreference: "default",
         toneMapping: THREE.ACESFilmicToneMapping,
       }}
     >
+      <FrameRateLimiter />
+
       <color attach="background" args={[PALETTE.background]} />
       <fog attach="fog" args={[PALETTE.background, 10, 24]} />
 

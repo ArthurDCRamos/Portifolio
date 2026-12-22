@@ -1,29 +1,62 @@
-
 import Link from "next/link";
 
 import SceneLoader from "@/components/experience/SceneLoader";
+import { HeroCalendar } from "./HeroCalender";
 
 export default function HomeHero() {
   return (
-    <section className="presentation-section relative isolate">
+    <section className="presentation-section relative isolate overflow-hidden">
+      {/* Efeitos locais de teste (sem depender do globals.css) */}
+      <style>{`
+        .hero-glow-ash {
+          text-shadow: 0 0 12px rgba(235, 228, 216, 0.28), 0 0 28px rgba(235, 228, 216, 0.12);
+        }
+        .hero-glow-subtle {
+          text-shadow: 0 0 9px rgba(235, 228, 216, 0.18);
+        }
+        .hero-glow-green {
+          text-shadow: 0 0 9px rgba(74, 222, 128, 0.55), 0 0 22px rgba(74, 222, 128, 0.22);
+        }
+        .hero-link-secondary:hover {
+          text-shadow: 0 0 10px rgba(217, 154, 66, 0.45), 0 0 24px rgba(217, 154, 66, 0.18);
+        }
+      `}</style>
 
       {/* 3D BACKGROUND */}
       <div className="absolute inset-0 z-0">
         <SceneLoader />
       </div>
 
-      {/* CONTRAST LAYER */}
+      {/* CONTRAST LAYER + VINHETA DE VISOR */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[1]"
         style={{
           background: `
+            radial-gradient(circle at 68% 50%, transparent 34%, rgba(8, 9, 10, 0.68) 100%),
             linear-gradient(
               90deg,
               rgba(8,9,10,.94) 0%,
               rgba(8,9,10,.78) 3%,
               rgba(8,9,10,.20) 7%,
               rgba(8,9,10,.05) 10%
+            )
+          `,
+        }}
+      />
+
+      {/* SCANLINES SUBTIS */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] opacity-30"
+        style={{
+          backgroundImage: `
+            repeating-linear-gradient(
+              0deg,
+              rgba(0, 0, 0, 0.24) 0px,
+              rgba(0, 0, 0, 0.24) 1px,
+              transparent 1px,
+              transparent 3px
             )
           `,
         }}
@@ -89,6 +122,7 @@ export default function HomeHero() {
                 text-[9px]
                 tracking-wider
                 text-machine-grey
+                hero-glow-subtle
               ">
                 AR.001
               </span>
@@ -99,28 +133,34 @@ export default function HomeHero() {
             <div className="
               terminal-cell
               flex flex-col gap-5
+              @container flex
+              flex-col
             ">
 
               <h1 className="
-                font-display
-                text-4xl font-medium
+                w-full whitespace-nowrap
+                font-display font-medium
                 leading-[1.08]
-                tracking-[-0.055em]
+                tracking-[-0.03em]
                 text-warm-ash
-                sm:text-5xl
-                lg:text-6xl
+                text-[clamp(1.5rem,3.1vw,2.75rem)]
+                hero-glow-ash
+                
               ">
                 ARTHUR DC RAMOS
               </h1>
 
               <p className="
-                max-w-md
+                max-w
                 font-sans
                 text-sm leading-7
                 text-warm-ash/60
+                hero-glow-subtle
               ">
                 Desenvolvedor de software · Design gráfico · Modelagem 3D
               </p>
+
+              <HeroCalendar username="ArthurDCRamos" />
 
             </div>
 
@@ -151,6 +191,7 @@ export default function HomeHero() {
               <Link
                 href="/about/"
                 className="
+                  hero-link-secondary
                   flex items-center justify-between
                   px-5 py-4 md:px-7
                   font-mono text-[10px]
@@ -197,7 +238,7 @@ export default function HomeHero() {
               flex items-center
             "
           >
-            <span className="terminal-meta">
+            <span className="terminal-meta hero-glow-subtle">
               © 2026 ARTHUR DC RAMOS
             </span>
           </div>
@@ -215,6 +256,7 @@ export default function HomeHero() {
                 font-mono text-[9px]
                 tracking-wider
                 text-warm-ash/50
+                hero-glow-subtle
               "
             >
               SOFTWARE / DESIGN / ENGINEERING
@@ -229,7 +271,7 @@ export default function HomeHero() {
               terminal-cell
             "
           >
-            <span className="terminal-status text-signal-green">
+            <span className="terminal-status text-signal-green hero-glow-green">
               <span
                 className="
                   h-1.5 w-1.5
