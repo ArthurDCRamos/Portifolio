@@ -39,9 +39,12 @@ export function HeroCalendar({ username = "ArthurDCRamos" }: { username?: string
   }, [username]);
 
   return (
-    <div className="border border-industrial-amber/35 bg-obsidian/70 p-3">
+    <div className="border border-industrial-amber/35 bg-obsidian/70 p-2.5">
       <div className="mb-2 flex items-center justify-between font-mono text-[9px] tracking-wider text-warm-ash/60">
-        <span>GIT.CAL // {username.toUpperCase()}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 bg-industrial-amber" />
+          GIT.CAL // {username.toUpperCase()}
+        </span>
         <span className="text-industrial-amber">
           {loading ? "SYNC..." : `${total} / 1Y`}
         </span>

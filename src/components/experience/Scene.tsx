@@ -44,6 +44,11 @@ const CORE_PULL_SPEED = 0.85;
 
 const DISSOLVE_CYCLE_GLSL = DISSOLVE_CYCLE_SECONDS.toFixed(1);
 
+/* TO ANIMATION */
+
+const IDLE_TIMEOUT_MS = 600;
+const CONTEXT_RESTORE_COOLDOWN_MS = 1500;
+
 function seeded(index: number): number {
   const value = Math.sin(index * 127.1 + 311.7) * 43758.5453123;
   return value - Math.floor(value);
@@ -1683,8 +1688,7 @@ function CoreStructure() {
    FRAME RATE LIMITER — MAX 60 FPS + IDLE PAUSE
 ========================================================= */
 
-const IDLE_TIMEOUT_MS = 600000;
-const CONTEXT_RESTORE_COOLDOWN_MS = 1500;
+
 
 function FrameRateLimiter() {
   const advanceFrame = useThree((state) => state.advance);

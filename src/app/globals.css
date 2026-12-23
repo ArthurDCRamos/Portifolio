@@ -109,8 +109,8 @@ body {
   position: relative;
   min-width: 0;
   border: 1px solid rgb(120 129 125 / 0.25);
-  background: rgb(8 9 10 / 0.42);
-  backdrop-filter: blur(3px);
+  background: rgb(8 9 10 / 0.1);
+  backdrop-filter: blur(1px);
 }
 
 /* Internal terminal sections */

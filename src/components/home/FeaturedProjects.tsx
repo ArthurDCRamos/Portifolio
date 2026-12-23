@@ -15,9 +15,17 @@ export default function FeaturedProjects() {
         relative isolate
         min-h-[100svh]
         w-full
-        border-t border-white/10
+        border-t border-industrial-amber/20
       "
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 75% 42% at 50% 0%, rgba(217, 154, 66, 0.08), transparent 65%), radial-gradient(circle at 50% 55%, rgba(31, 31, 31, 0.25), rgba(10, 10, 10, 0.96) 78%)",
+        }}
+      />
       <div
         className="
           portfolio-grid
@@ -63,7 +71,7 @@ export default function FeaturedProjects() {
               lg:text-6xl
             "
           >
-            Projects
+         Projects
           </h2>
 
           <p
@@ -74,8 +82,7 @@ export default function FeaturedProjects() {
               text-warm-ash/45
             "
           >
-            A selection of projects exploring software,
-            engineering, visual communication and
+            &gt; A selection of projects exploring software, engineering, visual communication and
             computational experiences.
           </p>
         </div>

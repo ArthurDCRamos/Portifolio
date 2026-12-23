@@ -27,15 +27,20 @@ export default function ProjectCard({
 
   return (
     <article
-      className={`
-        ${cardWidth}
-        min-w-0
-        border border-industrial-amber/70
-        bg-obsidian/40
-        transition-colors duration-300
-        hover:border-industrial-amber
-      `}
-    >
+        className={`
+          relative
+          ${cardWidth}
+          min-w-0
+          border border-industrial-amber/30
+          bg-obsidian/40
+          transition-colors duration-300
+          hover:border-industrial-amber
+        `}
+      >
+        <span aria-hidden="true" className="pointer-events-none absolute -left-[2px] -top-[2px] z-10 h-2 w-2 border-l-2 border-t-2 border-amber-light" />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-[2px] -top-[2px] z-10 h-2 w-2 border-r-2 border-t-2 border-amber-light" />
+        <span aria-hidden="true" className="pointer-events-none absolute -left-[2px] -bottom-[2px] z-10 h-2 w-2 border-b-2 border-l-2 border-amber-light" />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-[2px] -bottom-[2px] z-10 h-2 w-2 border-b-2 border-r-2 border-amber-light" />
       <Link
         href={`/projects/${project.slug}/`}
         className="group block"
@@ -43,15 +48,13 @@ export default function ProjectCard({
 
         {/* TOP LABEL */}
         <div className="
-          flex min-h-2
-          items-start justify-between
-          gap-3
+          flex items-stretch justify-between
+          border-b border-industrial-amber/40
         ">
 
           <span className="
             -ml-px -mt-px
-            inline-flex w-fit
-            shrink
+            inline-flex items-center
             bg-industrial-amber
             px-6 py-2
             font-mono
@@ -64,12 +67,13 @@ export default function ProjectCard({
           </span>
 
           <span className={`
-            shrink-0
-            mr-2 mt-2
-            border border-machine-grey/25
+            -mr-px -mt-px
+            inline-flex items-center
+            border-l border-industrial-amber/40
             !rounded-none
-            px-2 py-1
+            px-3 py-2
             font-mono text-[9px]
+            leading-none
             ${statusStyles[statusKey]}
           `}>
             {statusLabels[statusKey]}

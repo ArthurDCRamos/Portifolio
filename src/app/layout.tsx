@@ -14,6 +14,9 @@ export const metadata: Metadata = {
     alternates: {
     canonical: "https://arthurdcramos.github.io/Portifolio/",
   },
+  icons: {
+    icon: "/Portifolio/images/FavLogo.svg",
+  },
 };
 
 const ibmPlex = IBM_Plex_Mono({

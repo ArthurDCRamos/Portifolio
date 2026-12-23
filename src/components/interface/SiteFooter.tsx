@@ -55,11 +55,12 @@ export default function SiteFooter() {
       {/* DECORATIVE PNG OVERLAY */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <Image
-          src="/Portifolio/images/footer-overlay.png"
+          src="/images/footer-overlay.png"
+          loading="eager"
           alt=""
           fill
           sizes="100vw"
-          className="pointer-events-none object-cover opacity-60 mix-blend-screen"
+          className="pointer-events-none object-cover opacity-100 mix-blend-screen"
           style={{
             objectPosition: "center 40%",
             transform: "scale(1.1)",
@@ -79,15 +80,10 @@ export default function SiteFooter() {
         {/* TOP HUD BAR */}
         <div className="col-span-4 flex items-center justify-between border-b border-industrial-amber/30 pb-4 md:col-span-8 lg:col-span-12">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-7 w-7 shrink-0 rotate-45 place-items-center border border-signal-red/80 bg-signal-red/10">
-              <span className="-rotate-45 font-mono text-[10px] font-semibold text-signal-red">
-                AR
-              </span>
-            </span>
 
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="font-display text-xs font-semibold tracking-[0.16em] text-industrial-amber">
-                SYSTEM MONITOR
+              &gt; SYSTEM MONITOR
               </span>
               <span className="terminal-meta text-[9px]">
                 PORTFOLIO INTERFACE / AR-001
@@ -147,20 +143,6 @@ export default function SiteFooter() {
                 className="pointer-events-none absolute inset-0 z-0 h-full w-full"
                 fill="none"
               >
-                <path
-                  d="M120 120 L120 40 M120 120 L40 120 M120 120 L200 120"
-                  stroke="currentColor"
-                  className="text-oxidized-copper/60"
-                  strokeWidth="1"
-                  strokeDasharray="3 5"
-                />
-                <circle
-                  cx="120"
-                  cy="120"
-                  r="3"
-                  fill="currentColor"
-                  className="text-signal-red"
-                />
               </svg>
 
               <div className="relative z-10 grid h-full w-full grid-cols-3 grid-rows-3 place-items-center">

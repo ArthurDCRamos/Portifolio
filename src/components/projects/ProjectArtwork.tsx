@@ -66,7 +66,6 @@ export default function ProjectArtwork({
         bg-graphite
         ${className}
       `}
-      style={{ background: theme.background }}
     >
 
       {/* PROJECT COVER */}
@@ -79,75 +78,27 @@ export default function ProjectArtwork({
           className="object-cover"
         />
       ) : (
-        <>
-          {/* TECHNICAL GRID */}
-          <div
-            className="absolute inset-0 opacity-[0.12]"
-            style={{
-              backgroundImage: `
-                linear-gradient(
-                  color-mix(in srgb, var(--color-warm-ash) 18%, transparent) 1px,
-                  transparent 1px
-                ),
-                linear-gradient(
-                  90deg,
-                  color-mix(in srgb, var(--color-warm-ash) 18%, transparent) 1px,
-                  transparent 1px
-                )
-              `,
-              backgroundSize: "32px 32px",
-            }}
-          />
-
-          {/* GEOMETRIC STRUCTURES */}
-          <div
+        <div
+          aria-hidden="true"
+          className="
+            relative flex h-full w-full items-center justify-center
+            bg-obsidian
+          "
+        >
+          <svg
+            viewBox="0 0 100 100"
             className="
-              absolute left-1/2 top-1/2
-              h-44 w-44
-              -translate-x-1/2 -translate-y-1/2
-              rounded-full border
-              opacity-50
+              h-11 w-11
+              stroke-industrial-amber/30
+              transition-colors duration-300
+              group-hover:stroke-industrial-amber/65
             "
-            style={{ borderColor: theme.accent }}
-          />
-
-          <div
-            className="
-              absolute left-1/2 top-1/2
-              h-32 w-32
-              -translate-x-1/2 -translate-y-1/2
-              rotate-45 border
-              opacity-40
-            "
-            style={{ borderColor: theme.accent }}
-          />
-
-          <div
-            className="
-              absolute left-1/2 top-1/2
-              h-24 w-24
-              -translate-x-1/2 -translate-y-1/2
-              rounded-full border
-              opacity-30
-            "
-            style={{ borderColor: theme.accent }}
-          />
-
-          {/* PROJECT INITIAL */}
-          <span
-            className="
-              absolute left-1/2 top-1/2
-              -translate-x-1/2 -translate-y-1/2
-              font-display
-              text-8xl font-light
-              tracking-tighter
-              opacity-80
-            "
-            style={{ color: theme.accent }}
+            fill="none"
           >
-            {initial}
-          </span>
-        </>
+            <line x1="16" y1="16" x2="84" y2="84" strokeWidth="1.25" />
+            <line x1="84" y1="16" x2="16" y2="84" strokeWidth="1.25" />
+          </svg>
+        </div>
       )}
 
       {/* PROJECT METADATA */}

@@ -313,7 +313,7 @@ export default function SiteHeader({
     setOpenSection(null);
   };
 
-  // ==========================================================
+ // ==========================================================
   // INTERACTION CONTROL
   // ==========================================================
 
@@ -346,6 +346,29 @@ export default function SiteHeader({
   }, [openSection]);
 
   // ==========================================================
+  // HEADER HEIGHT SYNC
+  // ==========================================================
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const updateHeight = () => {
+      document.documentElement.style.setProperty(
+        "--site-header-h",
+        `${el.offsetHeight}px`
+      );
+    };
+
+    updateHeight();
+
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+  // ==========================================================
   // LAYOUT
   // ==========================================================
 
@@ -366,7 +389,7 @@ export default function SiteHeader({
           grid portfolio-grid
           relative
           border border-machine-grey/25
-          bg-obsidian/80
+          bg-obsidian/50
           backdrop-blur-xs
           grid-cols-4
           md:grid-cols-8
@@ -375,6 +398,15 @@ export default function SiteHeader({
           py-0
         "
       >
+        {/* Cantoneiras inferiores */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-px -left-px z-10 h-2 w-2 border-b-2 border-l-2 border-machine-grey/80"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-px -right-px z-10 h-2 w-2 border-b-2 border-r-2 border-machine-grey/80"
+        />
         {/* IDENTITY */}
 
         <Link
@@ -402,7 +434,7 @@ export default function SiteHeader({
             className="h-9 w-9 shrink-0 object-contain"
           />
 
-          <span className="flex min-w-0 flex-col gap-1">
+          <span className="flex min-w-0 flex-col gap-0.5">
             <span
               className="
                 font-display
@@ -417,6 +449,7 @@ export default function SiteHeader({
             </span>
           </span>
         </Link>
+        
 
         {/* INFORMATION SYSTEM (alinhado na metade direita do grid 12 no lg) */}
 
@@ -442,7 +475,7 @@ export default function SiteHeader({
               col-span-2
               md:col-span-2
               lg:col-span-2
-              border-r border-machine-grey/25
+              border-x border-machine-grey/25
             "
             panelClassName="left-[-1px] right-[-1px]"
           >
@@ -500,7 +533,7 @@ export default function SiteHeader({
               col-span-1
               md:col-span-2
               lg:col-span-2
-              border-r border-machine-grey/25
+              border-x border-machine-grey/25
             "
             buttonGap="gap-1.5"
             labelClassName="terminal-label min-w-0 truncate"
@@ -533,6 +566,7 @@ export default function SiteHeader({
               col-span-1
               md:col-span-2
               lg:col-span-2
+              border-x border-machine-grey/30
             "
             buttonGap="gap-1.5"
             labelClassName="terminal-label min-w-0 truncate"

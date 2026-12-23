@@ -5,22 +5,31 @@ import { HeroCalendar } from "./HeroCalender";
 
 export default function HomeHero() {
   return (
-    <section className="presentation-section relative isolate overflow-hidden">
+    <section className="presentation-section relative isolate overflow-hidden pt-[calc(var(--site-header-h,4.5rem)+0.75rem)]">
       {/* Efeitos locais de teste (sem depender do globals.css) */}
       <style>{`
-        .hero-glow-ash {
-          text-shadow: 0 0 12px rgba(235, 228, 216, 0.28), 0 0 28px rgba(235, 228, 216, 0.12);
-        }
-        .hero-glow-subtle {
-          text-shadow: 0 0 9px rgba(235, 228, 216, 0.18);
-        }
-        .hero-glow-green {
-          text-shadow: 0 0 9px rgba(74, 222, 128, 0.55), 0 0 22px rgba(74, 222, 128, 0.22);
-        }
-        .hero-link-secondary:hover {
-          text-shadow: 0 0 10px rgba(217, 154, 66, 0.45), 0 0 24px rgba(217, 154, 66, 0.18);
-        }
-      `}</style>
+  .hero-bloom-title {
+    text-shadow:
+      0 0 6px rgba(235, 228, 216, 0.35),
+      0 0 18px rgba(217, 154, 66, 0.28),
+      0 0 38px rgba(217, 154, 66, 0.14);
+  }
+  .hero-bloom-copy {
+    text-shadow:
+      0 0 5px rgba(217, 154, 66, 0.22),
+      0 0 14px rgba(217, 154, 66, 0.10);
+  }
+  .hero-bloom-green {
+    text-shadow:
+      0 0 6px rgba(74, 222, 128, 0.45),
+      0 0 16px rgba(74, 222, 128, 0.18);
+  }
+  .hero-link-secondary:hover {
+    text-shadow:
+      0 0 8px rgba(217, 154, 66, 0.45),
+      0 0 20px rgba(217, 154, 66, 0.18);
+  }
+`}</style>
 
       {/* 3D BACKGROUND */}
       <div className="absolute inset-0 z-0">
@@ -80,16 +89,20 @@ export default function HomeHero() {
           md:col-span-5
           lg:col-span-5
           row-start-1
-          self-center
+          self-start
         ">
 
           {/* COMPLETE TERMINAL FRAME */}
           <div className="
             relative
-            border border-industrial-amber/100
+            border border-industrial-amber/40
             bg-obsidian/55
             shadow-[8px_8px_0_rgba(0,0,0,0.45)]
           ">
+            <span aria-hidden="true" className="pointer-events-none absolute -left-[2px] -top-[2px] h-2.5 w-2.5 border-l-2 border-t-2 border-amber-light" />
+            <span aria-hidden="true" className="pointer-events-none absolute -right-[2px] -top-[2px] h-2.5 w-2.5 border-r-2 border-t-2 border-amber-light" />
+            <span aria-hidden="true" className="pointer-events-none absolute -left-[2px] -bottom-[2px] h-2.5 w-2.5 border-b-2 border-l-2 border-amber-light" />
+            <span aria-hidden="true" className="pointer-events-none absolute -right-[2px] -bottom-[2px] h-2.5 w-2.5 border-b-2 border-r-2 border-amber-light" />
 
             {/* PANEL HEADER / LABEL */}
             <div className="
@@ -132,7 +145,7 @@ export default function HomeHero() {
             {/* MAIN CONTENT */}
             <div className="
               terminal-cell
-              flex flex-col gap-5
+              flex flex-col gap-3.5
               @container flex
               flex-col
             ">
@@ -140,11 +153,11 @@ export default function HomeHero() {
               <h1 className="
                 w-full whitespace-nowrap
                 font-display font-medium
-                leading-[1.08]
+                leading-[1.18]
                 tracking-[-0.03em]
                 text-warm-ash
-                text-[clamp(1.5rem,3.1vw,2.75rem)]
-                hero-glow-ash
+                text-[clamp(1.5rem,3.1vw,4.75rem)]
+                hero-bloom-title
                 
               ">
                 ARTHUR DC RAMOS
@@ -155,7 +168,7 @@ export default function HomeHero() {
                 font-sans
                 text-sm leading-7
                 text-warm-ash/60
-                hero-glow-subtle
+                hero-bloom-copy
               ">
                 Desenvolvedor de software · Design gráfico · Modelagem 3D
               </p>
@@ -163,15 +176,20 @@ export default function HomeHero() {
               <HeroCalendar username="ArthurDCRamos" />
 
             </div>
+            
 
             {/* PANEL ACTIONS */}
             <div className="
               grid grid-cols-2
               border-t border-industrial-amber/40
             ">
+              
 
               <Link
                 href="/projects/"
+                style={{
+                  clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%)",
+                }}
                 className="
                   flex items-center justify-between
                   border-r border-industrial-amber/40
@@ -184,6 +202,7 @@ export default function HomeHero() {
                   hover:bg-amber-light
                 "
               >
+                
                 VIEW PROJECTS
                 <span>↗</span>
               </Link>
@@ -271,7 +290,7 @@ export default function HomeHero() {
               terminal-cell
             "
           >
-            <span className="terminal-status text-signal-green hero-glow-green">
+            <span className="terminal-status text-signal-green hero-bloom-green">
               <span
                 className="
                   h-1.5 w-1.5

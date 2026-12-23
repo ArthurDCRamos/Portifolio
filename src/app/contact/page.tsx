@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import SiteLayout from "@/components/interface/SiteLayout";
 
 export const metadata: Metadata = {
-  title: "Contact | Arthur D. Ramos",
+  title: "Contact | Arthur DC Ramos",
   description: "Contato profissional e colaborações.",
 };
 

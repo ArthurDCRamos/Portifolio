@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import SiteLayout from "@/components/interface/SiteLayout";
 
 export const metadata: Metadata = {
-  title: "About | Arthur D. Ramos",
+  title: "About | Arthur DC Ramos",
   description:
     "Trajetória profissional, experiências e áreas de atuação de Arthur das Chagas Ramos.",
 };

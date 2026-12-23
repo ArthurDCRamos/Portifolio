@@ -24,6 +24,24 @@ export default async function ProjectsPage() {
     <SiteLayout activePage="projects">
 
       <section className="w-full py-8 md:py-12 lg:py-16">
+        <style>{`
+          .hero-bloom-title {
+            text-shadow:
+              0 0 6px rgba(235, 228, 216, 0.35),
+              0 0 18px rgba(217, 154, 66, 0.28),
+              0 0 38px rgba(217, 154, 66, 0.14);
+          }
+          .hero-bloom-copy {
+            text-shadow:
+              0 0 5px rgba(217, 154, 66, 0.22),
+              0 0 14px rgba(217, 154, 66, 0.10);
+          }
+          .hero-bloom-green {
+            text-shadow:
+              0 0 6px rgba(74, 222, 128, 0.45),
+              0 0 16px rgba(74, 222, 128, 0.18);
+          }
+        `}</style>
 
         {/* PAGE GRID */}
         <div className="
@@ -107,14 +125,10 @@ export default async function ProjectsPage() {
                   text-warm-ash
                   sm:text-6xl
                   lg:text-7xl
+                  hero-bloom-title
                 ">
-                  Selected
-
-                  <br />
-
-                  <span className="text-industrial-amber">
                     Projects.
-                  </span>
+                  
                 </h1>
 
                 <p className="
@@ -123,9 +137,9 @@ export default async function ProjectsPage() {
                   font-sans
                   text-sm leading-7
                   text-warm-ash/55
+                  hero-bloom-copy
                 ">
-                  Uma seleção de trabalhos em desenvolvimento
-                  de software, engenharia de sistemas e design visual.
+                &gt;  Projetos do git hub (api), behance e local.
                 </p>
 
               </div>
@@ -152,6 +166,7 @@ export default async function ProjectsPage() {
                     tracking-tighter
                     text-industrial-amber
                     lg:text-8xl
+                    hero-bloom-copy tabular-nums
                   ">
                     {projectCount}
                   </span>
