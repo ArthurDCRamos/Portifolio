@@ -30,17 +30,16 @@ export default function SiteFooter() {
                 IDENTITY / 01
               </span>
 
-              <h2 className="mt-6 font-display text-4xl font-semibold tracking-[-0.04em] text-warm-ash sm:text-5xl lg:text-6xl">
+              <h2 className="mt-6 font-display text-4xl font-semibold tracking-[-0.04em] text-warm-ash sm:text-5x1 lg:text-6xl">
                 ARTHUR DC
-                <br />
-                RAMOS.
+                RAMOS
               </h2>
 
               <span className="mt-4 font-mono text-[10px] tracking-[0.18em] text-industrial-amber">
                 SOFTWARE · DESIGN · SYSTEMS
               </span>
 
-              <p className="mt-7 max-w-sm font-sans text-sm leading-7 text-warm-ash/55">
+              <p className="mt-7 font-sans text-sm leading-7 text-warm-ash/55">
                 Engineering and visual systems for computational
                 experiences.
               </p>
@@ -119,31 +118,31 @@ export default function SiteFooter() {
           </div>
 
           {/* BOTTOM INFORMATION */}
-          <div className="mt-24 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-24 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-8">
 
             <div className="flex flex-col items-start gap-2">
-              <span className="terminal-label">COPYRIGHT</span>
+              <span className="terminal-meta text-industrial-amber/80">COPYRIGHT</span>
               <span className="terminal-meta">
                 © 2026 ARTHUR DC RAMOS
               </span>
             </div>
 
             <div className="flex flex-col items-start gap-2">
-              <span className="terminal-label">LOCATION</span>
+              <span className="terminal-meta text-industrial-amber/80">LOCATION</span>
               <span className="terminal-meta">
                 SÃO PAULO / BR
               </span>
             </div>
 
             <div className="flex flex-col items-start gap-2">
-              <span className="terminal-label">DEVELOPMENT</span>
+              <span className="terminal-meta text-industrial-amber/80">DEVELOPMENT</span>
               <span className="terminal-meta">
                 DESIGNED & DEVELOPED BY AR
               </span>
             </div>
 
             <div className="flex flex-col items-start gap-2">
-              <span className="terminal-label">TRANSMISSION</span>
+              <span className="terminal-meta text-industrial-amber/80">TRANSMISSION</span>
               <span className="font-mono text-[9px] tracking-wider text-industrial-amber/50">
                 END OF TRANSMISSION
               </span>

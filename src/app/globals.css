@@ -189,3 +189,15 @@ body {
 .about-bg-layer {
   --nav-height: 70px; /* troque pela altura real do seu nav */
 }
+
+footer {
+  background-image:
+    linear-gradient(
+      rgba(8, 9, 10, 0.40),
+      rgba(8, 9, 10, 0.40)
+    ),
+    url("/Portifolio/public/images/footer-overlay.png");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
