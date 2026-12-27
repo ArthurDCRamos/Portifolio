@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import TerminalWindow from "./TerminalWindow";
 
 export interface NodeItem {
@@ -22,6 +23,7 @@ interface StickyLayerStackProps {
   items: NodeItem[];
   baseZIndex?: number;
   cardWidthClass?: string;
+  stackOriginClass?: string;
   debugColors?: boolean;
 }
 
@@ -34,7 +36,9 @@ export default function StickyLayerStack({
   sectionLabel,
   items,
   baseZIndex = 20,
-  cardWidthClass = "w-full max-w-full md:w-[82%] lg:w-[70%] lg:max-w-[820px]",
+  cardWidthClass =
+    "w-[calc(100%_-_var(--card-offset))] max-w-full md:w-[calc(50%_-_var(--card-offset))] lg:w-[calc(50%_-_var(--card-offset))] lg:max-w-[820px]",
+  stackOriginClass = "md:[--sticky-origin-x:50%]",
   debugColors = true,
 }: StickyLayerStackProps) {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
@@ -100,64 +104,125 @@ export default function StickyLayerStack({
           <div
             key={item.id}
             onClick={() => setActiveId(item.id)}
-            className={`sticky cursor-pointer transition-shadow duration-200 ${cardWidthClass} ${
+            className={`sticky cursor-pointer transition-shadow duration-200 ${stackOriginClass} ${cardWidthClass} ${
               debugColors
                 ? "border-4 border-[#1e88ff] bg-[#071933] shadow-[0_0_0_2px_#1e88ff]"
                 : ""
             }`}
             style={{
               top: stickyTop,
-              marginLeft: `${idx * STEP_X}px`,
+              marginLeft: `calc(var(--sticky-origin-x, 0px) + ${idx * STEP_X}px)`,
+              "--card-offset": `${idx * STEP_X}px`,
               marginTop: idx === 0 ? "16px" : "22vh",
               marginBottom: isLast ? "45vh" : "0px",
               zIndex: baseZIndex + idx + 1,
-            }}
+            } as CSSProperties}
           >
-            <TerminalWindow
-              indexLabel={item.indexLabel}
-              reference={item.reference}
-              status={isFocused ? "FOCUSED" : item.status ?? "NODE"}
-              footerLeft={item.footerLeft ?? `LAYER / 0${idx + 1}`}
-              footerRight={item.footerRight ?? item.reference}
-              className={
-                debugColors
-                  ? "bg-transparent border-transparent shadow-none"
-                  : isFocused
-                    ? "border-industrial-amber bg-obsidian shadow-[0_-18px_50px_rgba(0,0,0,0.96)]"
-                    : "border-industrial-amber/60 bg-obsidian shadow-[0_-14px_36px_rgba(0,0,0,0.9)]"
-              }
-            >
-              <div className="flex flex-col justify-between gap-4 py-1">
-                <div>
-                  <h3 className="font-display text-2xl font-medium text-warm-ash md:text-3xl">
-                    {item.title}
-                  </h3>
+            {/* EXTERNAL GLASS BLUR */}
+            {!debugColors && (
+              <div
+  aria-hidden="true"
+   className="
+    pointer-events-none
+    absolute
+    z-0
+    backdrop-blur-[8px]
+  "
+  style={{
+    left: "-25vw",
+    top: "-10vh",
+    right: "-1vw",
+    bottom: "-50vh",
 
-                  {item.subtitle && (
-                    <span className="mt-1 block font-mono text-[10px] tracking-wider text-industrial-amber">
-                      {item.subtitle}
-                    </span>
-                  )}
+    WebkitMaskImage: `
+      linear-gradient(
+        to right,
+        transparent 0%,
+        black 18%,
+        black 82%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 18%,
+        black 82%,
+        transparent 100%
+      )
+    `,
+    maskImage: `
+      linear-gradient(
+        to right,
+        transparent 0%,
+        black 18%,
+        black 82%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 18%,
+        black 82%,
+        transparent 100%
+      )
+    `,
+    maskComposite: "intersect",
+    WebkitMaskComposite: "source-in",
+  }}
+/>
+            )}
 
-                  <p className="mt-3 max-w-3xl font-sans text-sm leading-7 text-warm-ash/75">
-                    {item.description}
-                  </p>
-                </div>
+            {/* PANEL CONTENT */}
+            <div className="relative z-10">
+              <TerminalWindow
+                indexLabel={item.indexLabel}
+                reference={item.reference}
+                status={isFocused ? "FOCUSED" : item.status ?? "NODE"}
+                footerLeft={item.footerLeft ?? `LAYER / 0${idx + 1}`}
+                footerRight={item.footerRight ?? item.reference}
+                maxHeight={`calc(100dvh - var(--nav-height, 70px) - ${
+                  GAP_BELOW_NAV + HEADER_HEIGHT + 32 + idx * STEP_Y
+                }px)`}
+                className={
+                  debugColors
+                    ? "bg-transparent border-transparent shadow-none"
+                    : isFocused
+                      ? "border-industrial-amber bg-obsidian shadow-[0_-18px_50px_rgba(0,0,0,0.96)]"
+                      : "border-industrial-amber/60 bg-obsidian shadow-[0_-14px_36px_rgba(0,0,0,0.9)]"
+                }
+              >
+                <div className="flex flex-col justify-between gap-4 py-1">
+                  <div>
+                    <h3 className="font-display text-2xl font-medium text-warm-ash md:text-3xl">
+                      {item.title}
+                    </h3>
 
-                {item.tags && item.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="border border-industrial-amber/30 bg-industrial-amber/5 px-2.5 py-1 font-mono text-[9px] tracking-wider text-warm-ash/80"
-                      >
-                        {tag}
+                    {item.subtitle && (
+                      <span className="mt-1 block font-mono text-[10px] tracking-wider text-industrial-amber">
+                        {item.subtitle}
                       </span>
-                    ))}
+                    )}
+
+                    <p className="mt-3 max-w-3xl font-sans text-sm leading-7 text-warm-ash/75">
+                      {item.description}
+                    </p>
                   </div>
-                )}
-              </div>
-            </TerminalWindow>
+
+                  {item.tags && item.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="border border-industrial-amber/30 bg-industrial-amber/5 px-2.5 py-1 font-mono text-[9px] tracking-wider text-warm-ash/80"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </TerminalWindow>
+            </div>
           </div>
         );
       })}

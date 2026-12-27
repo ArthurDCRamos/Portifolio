@@ -16,6 +16,73 @@ export const metadata: Metadata = {
 const GAP_BELOW_NAV = 16;
 const DEBUG_COLORS = false;
 
+const ASCII_LOGO = String.raw`
+                     <span style="color:#ffffff">//--------//////B@$@@\\\\\\--------\\</span>                     
+                  <span style="color:#ffffff">/------------------$$$$$$-----------------\\</span>                 
+               <span style="color:#ffffff">//---------//$$$$$$$$$$$$$$$$$$$$$$$\\----------\\</span>              
+            <span style="color:#ffffff">//-------//$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\-------\\</span>            
+          <span style="color:#ffffff">//-----//$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\---\-\\</span>          
+        <span style="color:#ffffff">/////-//$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\--\\\\</span>        
+       <span style="color:#ffffff">///////$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\\\\\\\</span>      
+     <span style="color:#ffffff">///////$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\\\\\</span>     
+    <span style="color:#ffffff">//////$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\\\\\</span>    
+   <span style="color:#ffffff">/////$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\\\\</span>   
+  <span style="color:#ffffff">/////$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\\\\</span>  
+ <span style="color:#ffffff">/////$$$$$$$$$$$$$$$$$$$$$$$$$$$$$/-------\$$$$$$$$$$$$$$$$$$$$$$$$$$$$$\\\\\</span> 
+<span style="color:#ffffff">/////$$$$$$$$$$$$$$$$$$$$$$$$$$//-------------\\$$$$$$$$$$$$$$$$$$$$$$$$$$\\\\\</span>
+<span style="color:#ffffff">////$$$$$$$$$$$$$$$$$$$$$$$$$//-----------------\\$$$$$$$$$$$$$$$$$$$$$$$$$\\\\</span>
+<span style="color:#ffffff">///$$$$$$$$$$$$$$$$$$$$$$$$////---//       \----\\\\$$$$$$$$$$$$$$$$$$$$$$$$\\\</span>
+<span style="color:#ffffff">/|/$$$$$$$$$$$$$$$$$$$$$$$//////               \\\\\\$$$$$$$$$$$$$$$$$$$$$$$\|\</span>
+<span style="color:#ffffff">/|$$$$$$$$$$$$$$$$$$$$$$$/////                   \\\\\$$$$$$$$$$$$$$$$$$$$$$$|\</span>
+<span style="color:#ffffff">//$$$$$$$$$$$$$$$$$$$$$$$////                     \\\\$$$$$$$$$$$$$$$$$$$$$$$\\</span>
+<span style="color:#ffffff">-/$$$$$$$$$$$$$$$$$$$$$$$|||                       |||$$$$$$$$$$$$$$$$$$$$$$$\\</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||                       |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||                       |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||                       |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||                       |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||                       |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||      //-------\\      |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||   //-------------\\   |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||| ///---------------\\\ |||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$|||////-//$$$$$$$$$\\-\\\\|||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||\/////$$$$$$$$$$$$$\\\\\/||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||////$$$$$$$$$$$$$$$$$\\\\||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||/$$$$$$$$$$$$$$$$$$$\||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$|</span><span style="color:#f5f5f5">|</span><span style="color:#ffffff">||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||</span><span style="color:#f7f7f7">|</span><span style="color:#ffffff">|$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$||||$$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$$/||||\$$$$$$$$$$$$$$$$$$$/||||\$$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$$////\\\\$$$$$$$$$$$$$$$$$////\\\\$$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$$$$/////\\\\\$$$$$$$$$$$$$$$/////\\\\\$$$$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$$$$$$//-////  \\\\-\\$$$$$$$$$//-////  \\\\-\\$$$$$$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">$$$$$$$$$$$$$$/-------///    \\\\--------------///    \\\-------\$$$$$$$$$$$$$@</span>
+<span style="color:#ffffff">@@@@@@@@@@@@@@//////--/        \\-\\</span><span style="color:#fdfdfd">\</span><span style="color:#ffffff">\---/</span><span style="color:#fdfdfd">/</span><span style="color:#ffffff">//-//        \\-\\\\\\@@@@@@@@@@@@$B</span>
+`.replace(/^\n|\n$/g, "");
+
 export default function AboutPage() {
   const experienceNodes: NodeItem[] = experiences.map((exp, idx) => ({
     id: exp.id,
@@ -41,6 +108,98 @@ export default function AboutPage() {
     footerLeft: "EXPERTISE MODULE",
     footerRight: disc.reference,
   }));
+  const academicNodes: NodeItem[] = [
+  {
+    id: "edu-001",
+    indexLabel: "EDUCATION / 01",
+    reference: "AR.EDU.01",
+    status: "IN PROGRESS",
+    title: "Computer Science",
+    subtitle: "UNINOVE / SANTO AMARO",
+    description:
+      "Graduação em Ciência da Computação, com estudos voltados à programação, desenvolvimento de sistemas, arquitetura de software, bancos de dados e automação.",
+    tags: [
+      "Software Engineering",
+      "Programming",
+      "Database Systems",
+      "Systems Architecture",
+    ],
+    footerLeft: "UNDERGRADUATE DEGREE",
+    footerRight: "UNINOVE",
+  },
+  {
+    id: "edu-002",
+    indexLabel: "EDUCATION / 02",
+    reference: "AR.EDU.02",
+    status: "COMPLETED",
+    title: "Graphic Design",
+    subtitle: "UNINOVE / SANTO AMARO",
+    description:
+      "Formação superior tecnológica em Design Gráfico, abrangendo identidade visual, comunicação gráfica, composição, design editorial, tratamento de imagens e produção visual.",
+    tags: [
+      "Visual Identity",
+      "Editorial Design",
+      "Image Editing",
+      "Visual Communication",
+    ],
+    footerLeft: "TECHNOLOGIST DEGREE",
+    footerRight: "UNINOVE",
+  },
+  {
+    id: "edu-003",
+    indexLabel: "TECHNICAL / 01",
+    reference: "AR.EDU.03",
+    status: "COMPLETED",
+    title: "Toolmaking",
+    subtitle: "SENAI",
+    description:
+      "Formação técnica em ferramentaria, com conhecimentos em fabricação de moldes para injeção de plástico, usinagem convencional e CNC, eletroerosão, fabricação de eletrodos e processos industriais.",
+    tags: [
+      "Mold Making",
+      "CNC Machining",
+      "CAD/CAM",
+      "EDM",
+      "Industrial Manufacturing",
+    ],
+    footerLeft: "TECHNICAL TRAINING",
+    footerRight: "SENAI",
+  },
+  {
+    id: "edu-004",
+    indexLabel: "TECHNICAL / 02",
+    reference: "AR.EDU.04",
+    status: "COMPLETED",
+    title: "3D Metrology",
+    subtitle: "CAM2 MEASURE 10.6",
+    description:
+      "Treinamento em metrologia tridimensional computacional, com utilização de software de medição e braço de medição tridimensional.",
+    tags: [
+      "CAM2 Measure 10.6",
+      "3D Measurement",
+      "Dimensional Inspection",
+      "Measurement Arm",
+    ],
+    footerLeft: "SPECIALIZED TRAINING",
+    footerRight: "METROLOGY",
+  },
+  {
+    id: "edu-005",
+    indexLabel: "DISTINCTION / 01",
+    reference: "AR.EDU.05",
+    status: "RECOGNITION",
+    title: "Academic Distinction",
+    subtitle: "TECHNICAL TRAINING",
+    description:
+      "Reconhecido como melhor aluno da turma, com desempenho acadêmico de destaque e premiação de um paquímetro.",
+    tags: [
+      "Top Student",
+      "Academic Excellence",
+      "Technical Achievement",
+    ],
+    footerLeft: "ACADEMIC RECOGNITION",
+    footerRight: "DISTINCTION / 01",
+  },
+];
 
   const typeNodes: NodeItem[] = [
     {
@@ -80,7 +239,8 @@ export default function AboutPage() {
         style={{ "--nav-height": "70px" } as CSSProperties}
       >
         <div className="relative z-10 w-full px-4 pt-4 pb-24 md:px-6">
-          {/* PERSONAL PROFILE -> VERMELHO */}
+
+          {/* PERSONAL PROFILE */}
           <div
             className={`sticky z-[1] ${
               DEBUG_COLORS
@@ -89,6 +249,7 @@ export default function AboutPage() {
             }`}
             style={{
               top: `calc(var(--nav-height, 70px) + ${GAP_BELOW_NAV}px)`,
+              height: `calc(100dvh - var(--nav-height, 70px) - ${GAP_BELOW_NAV + 16}px)`,
             }}
           >
             <TerminalWindow
@@ -104,46 +265,178 @@ export default function AboutPage() {
                   : "w-full"
               }
             >
-              <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-                <div className="lg:col-span-6">
-                  <span className="terminal-label text-industrial-amber">
-                    IDENTIFICATION
-                  </span>
+              <div className="grid min-h-0 gap-8 lg:h-full lg:grid-cols-12 lg:items-stretch lg:gap-0">
 
-                  <h1 className="mt-4 font-display text-5xl font-medium leading-[1.04] tracking-[-0.055em] text-warm-ash sm:text-6xl lg:text-7xl">
-                    Arthur das
-                    <br />
-                    Chagas Ramos.
-                  </h1>
-                </div>
+                  {/* ASCII GRAPHIC — LEFT */}
+                  <div className="relative flex min-h-0 min-w-0 w-full items-center justify-center overflow-hidden lg:col-span-6 lg:h-full lg:[container-type:size]">
 
-                <div className="flex flex-col justify-between gap-8 lg:col-span-6">
-                  <div>
-                    <span className="terminal-label text-industrial-amber">
-                      OVERVIEW
+                    <pre
+                      aria-label="ASCII logo"
+                      className="
+                        m-0
+                        block
+                        max-h-full
+                        max-w-full
+                        overflow-hidden
+                        whitespace-pre
+                        select-none
+                        font-mono
+                        font-light
+                        text-[clamp(5px,0.55vw,10px)]
+                        lg:text-[clamp(3px,min(1.15cqw,1.25cqh),12px)]
+                        leading-[1.2]
+                        tracking-normal
+                        text-industrial-amber/80
+                      "
+                      dangerouslySetInnerHTML={{
+                        __html: ASCII_LOGO.replace(
+                          /#[0-9a-fA-F]{6}/g,
+                          "currentColor"
+                        ),
+                      }}
+                    />
+
+                    <span className="absolute bottom-4 left-4 terminal-meta opacity-40">
+                      FIG. 01 / SYSTEM CORE
                     </span>
 
-                    <p className="mt-4 max-w-2xl font-sans text-base leading-8 text-warm-ash/70">
-                      Conecto software, engenharia e design para desenvolver
-                      soluções e experiências digitais.
-                    </p>
+                  </div>
+                
+
+                
+                
+                  {/* CONTENT — RIGHT */}
+                  <div className="flex flex-col justify-between gap-5 lg:col-span-6 lg:h-full lg:min-h-0 lg:py-1 lg:pb-10 lg:pl-12">
+
+                    <div className="flex flex-col gap-5">
+
+                      {/* TECHNOLOGIES */}
+                      <section>
+                        <span className="terminal-label text-industrial-amber text-[8px]">
+                          01 / TECHNOLOGIES
+                        </span>
+
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {[
+                            "Java", "Python", "PHP", "C#", "Rust",
+                            "JavaScript", "TypeScript", "HTML", "CSS",
+                            "SQL", ".NET", "React", "Next.js",
+                            "Tailwind", "Flask", "Axum", "REST API",
+                            "MySQL", "SQLite", "SQLx", "MVC", "Git"
+                          ].map((item) => (
+                            <span
+                              key={item}
+                              className="border border-industrial-amber/25 px-1.5 py-0.5 font-mono text-[8px] text-warm-ash/65"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </section>
+
+                      {/* SOFTWARE */}
+                      <section>
+                        <span className="terminal-label text-industrial-amber text-[8px]">
+                          02 / SOFTWARE & TOOLS
+                        </span>
+
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {[
+                            "VS Code",
+                            "GitHub",
+                            "MySQL Workbench",
+                            "XAMPP",
+                            "Photoshop",
+                            "Illustrator",
+                            "InDesign",
+                            "Affinity",
+                            "Cinema 4D",
+                            "Vegas Pro"
+                          ].map((item) => (
+                            <span
+                              key={item}
+                              className="border border-warm-ash/20 px-1.5 py-0.5 font-mono text-[8px] text-warm-ash/55"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </section>
+
+                      {/* ACADEMIC */}
+                      <section className="border-t border-industrial-amber/20 pt-3">
+                        <span className="terminal-label text-industrial-amber text-[8px]">
+                          03 / ACADEMIC & TECHNICAL RECORD
+                        </span>
+
+                        <div className="mt-2 space-y-2 font-mono text-[8px]">
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="text-warm-ash/80">
+                                COMPUTER SCIENCE
+                              </p>
+                              <p className="text-machine-grey">
+                                UNINOVE / SANTO AMARO
+                              </p>
+                            </div>
+                            <span className="text-industrial-amber/70">
+                              IN PROGRESS
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="text-warm-ash/80">
+                                GRAPHIC DESIGN
+                              </p>
+                              <p className="text-machine-grey">
+                                UNINOVE / SANTO AMARO
+                              </p>
+                            </div>
+                            <span className="text-industrial-amber/70">
+                              COMPLETED
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="text-warm-ash/80">
+                                FERRAMENTARIA
+                              </p>
+                              <p className="text-machine-grey">
+                                SENAI
+                              </p>
+                            </div>
+                            <span className="text-industrial-amber/70">
+                              COMPLETED
+                            </span>
+                          </div>
+
+                        </div>
+                      </section>
+
+                    </div>
+
+                    {/* DOWNLOAD */}
+                    <div className="flex flex-wrap items-center gap-4">
+                      <a
+                        href="/cv.pdf"
+                        download
+                        className="flex items-center justify-between gap-5 border border-industrial-amber bg-industrial-amber px-6 py-4 font-mono text-[10px] tracking-wider text-obsidian transition-colors hover:bg-amber-light"
+                      >
+                        DOWNLOAD CV
+                        <span aria-hidden="true">↗</span>
+                      </a>
+
+                      <span className="terminal-meta">
+                        PDF / ATS COMPATIBLE
+                      </span>
+                    </div>
+
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4">
-                    <a
-                      href="/cv.pdf"
-                      download
-                      className="flex items-center justify-between gap-5 border border-industrial-amber bg-industrial-amber px-6 py-4 font-mono text-[10px] tracking-wider text-obsidian transition-colors hover:bg-amber-light"
-                    >
-                      DOWNLOAD CV
-                      <span aria-hidden="true">↗</span>
-                    </a>
 
-                    <span className="terminal-meta">
-                      PDF / ATS COMPATIBLE
-                    </span>
-                  </div>
-                </div>
               </div>
             </TerminalWindow>
           </div>
@@ -163,13 +456,12 @@ export default function AboutPage() {
           />
 
           <StickyLayerStack
-            sectionLabel="NODE VIEW // SCHEMA & TYPES"
-            items={typeNodes}
+            sectionLabel="NODE VIEW // ACADEMIC & TECHNICAL RECORD"
+            items={academicNodes}
             baseZIndex={220}
             debugColors={DEBUG_COLORS}
           />
-
-          {/* STICKY RUNWAY -> SUSTENTAÇÃO FINAL */}
+          {/* STICKY RUNWAY */}
           <div
             aria-hidden="true"
             className="pointer-events-none h-[100svh] w-full"
