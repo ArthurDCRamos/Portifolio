@@ -185,3 +185,7 @@ body {
 
 
 /*---------------------------------------------------------------------*/
+
+.about-bg-layer {
+  --nav-height: 70px; /* troque pela altura real do seu nav */
+}

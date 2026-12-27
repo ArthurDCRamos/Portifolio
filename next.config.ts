@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   basePath: isGithubPages ? "/Portifolio" : "",
 
   // Permite HMR ao acessar o dev server pelo nome da máquina na rede
-  allowedDevOrigins: ["xxxxxxxxxxxxxxx"],
+  allowedDevOrigins: ["desktop-mit4m9q"],
 
   images: {
     unoptimized: true,
