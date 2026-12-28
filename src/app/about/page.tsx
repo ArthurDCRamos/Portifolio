@@ -238,6 +238,16 @@ export default function AboutPage() {
         }`}
         style={{ "--nav-height": "70px" } as CSSProperties}
       >
+        <span 
+          className="z-[2]"
+          style={{
+          background:
+            "radial-gradient(ellipse 75% 42% at 50% 0%, rgba(217, 154, 66, 0.3), transparent 65%), radial-gradient(circle at 50% 55%, rgba(31, 31, 31, 0.25), rgba(10, 10, 10, 0.96) 78%)",
+          position:"fixed",
+          width:"100vw",
+          height:"100vh",
+          top:"0",
+        }}></span>
         <div className="relative z-10 w-full px-4 pt-4 pb-24 md:px-6">
 
           {/* PERSONAL PROFILE */}

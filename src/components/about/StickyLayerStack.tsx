@@ -119,57 +119,57 @@ export default function StickyLayerStack({
             } as CSSProperties}
           >
             {/* EXTERNAL GLASS BLUR */}
-            {!debugColors && (
+            {!debugColors && idx === 0 &&(
               <div
-  aria-hidden="true"
-   className="
-    pointer-events-none
-    absolute
-    z-0
-    backdrop-blur-[8px]
-  "
-  style={{
-    left: "-25vw",
-    top: "-10vh",
-    right: "-1vw",
-    bottom: "-50vh",
+                aria-hidden="true"
+                className="
+                  pointer-events-none
+                  absolute
+                  z-0
+                  backdrop-blur-[48px]
+                "
+                style={{
+                  left: "-25vw",
+                  top: "-1vh",
+                  right: "-1vw",
+                  bottom: "-50vh",
 
-    WebkitMaskImage: `
-      linear-gradient(
-        to right,
-        transparent 0%,
-        black 18%,
-        black 82%,
-        transparent 100%
-      ),
-      linear-gradient(
-        to bottom,
-        transparent 0%,
-        black 18%,
-        black 82%,
-        transparent 100%
-      )
-    `,
-    maskImage: `
-      linear-gradient(
-        to right,
-        transparent 0%,
-        black 18%,
-        black 82%,
-        transparent 100%
-      ),
-      linear-gradient(
-        to bottom,
-        transparent 0%,
-        black 18%,
-        black 82%,
-        transparent 100%
-      )
-    `,
-    maskComposite: "intersect",
-    WebkitMaskComposite: "source-in",
-  }}
-/>
+                  WebkitMaskImage: `
+                    linear-gradient(
+                      to right,
+                      transparent 0%,
+                      black 18%,
+                      black 82%,
+                      transparent 100%
+                    ),
+                    linear-gradient(
+                      to bottom,
+                      transparent 0%,
+                      black 18%,
+                      black 82%,
+                      transparent 100%
+                    )
+                  `,
+                  maskImage: `
+                    linear-gradient(
+                      to right,
+                      transparent 0%,
+                      black 18%,
+                      black 82%,
+                      transparent 100%
+                    ),
+                    linear-gradient(
+                      to bottom,
+                      transparent 0%,
+                      black 18%,
+                      black 82%,
+                      transparent 100%
+                    )
+                  `,
+                  maskComposite: "intersect",
+                  WebkitMaskComposite: "source-in",
+                }}
+              />
             )}
 
             {/* PANEL CONTENT */}
