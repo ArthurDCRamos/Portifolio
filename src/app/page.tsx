@@ -2,7 +2,7 @@
 import SiteLayout from "@/components/interface/SiteLayout";
 
 import HomeHero from "@/components/home/HomeHero";
-import FeaturedProjects from "@/components/home/FeaturedProjects";
+import HomeTerminalExplorer from "@/components/home/HomeTerminalExplorer";
 
 export default function HomePage() {
   return (
@@ -11,7 +11,7 @@ export default function HomePage() {
       headerVariant="overlay"
     >
       <HomeHero />
-      <FeaturedProjects />
+      <HomeTerminalExplorer />
     </SiteLayout>
   );
 }
