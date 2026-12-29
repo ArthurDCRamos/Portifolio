@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 
 import ContactChannelPanel from "@/components/contact/ContactChannelPanel";
 import ContactWireframeCanvas from "@/components/contact/ContactWireframeCanvas";
-import SiteLayout from "@/components/interface/SiteLayout";
+import LayoutDoSite from "@/components/interface/LayoutDoSite";
 
 export const metadata: Metadata = {
   title: "Contact | Arthur DC Ramos",
@@ -17,7 +17,7 @@ const contactSectionStyle = {
 
 export default function ContactPage() {
   return (
-    <SiteLayout activePage="contact">
+    <LayoutDoSite paginaAtiva="contact">
       <section
         style={contactSectionStyle}
         className="
@@ -212,6 +212,6 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-    </SiteLayout>
+    </LayoutDoSite>
   );
 }

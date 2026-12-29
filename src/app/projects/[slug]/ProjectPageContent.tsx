@@ -1,31 +1,32 @@
+
 import { notFound } from "next/navigation";
 
-import { projects as fallbackProjects } from "@/data/projects";
+import { projects as projetosAlternativos } from "@/data/projects";
 import { fetchGitHubProjectBySlug } from "@/lib/github";
-import ProjectDetail from "@/components/projects/ProjectDetail";
+import DetalheProjeto from "@/components/projects/ProjectDetail";
 
-interface ProjectPageContentProps {
+interface PropriedadesConteudoPaginaProjeto {
   params: Promise<{
     slug: string;
   }>;
 }
 
-const GITHUB_USERNAME = "ArthurDCRamos";
+const USUARIO_GITHUB = "ArthurDCRamos";
 
-export default async function ProjectPageContent({
+export default async function ConteudoPaginaProjeto({
   params,
-}: ProjectPageContentProps) {
+}: PropriedadesConteudoPaginaProjeto) {
   const { slug } = await params;
 
-  const project = await fetchGitHubProjectBySlug({
-    username: GITHUB_USERNAME,
+  const projeto = await fetchGitHubProjectBySlug({
+    username: USUARIO_GITHUB,
     slug,
-    fallbackProjects,
+    fallbackProjects: projetosAlternativos,
   });
 
-  if (!project) {
+  if (!projeto) {
     notFound();
   }
 
-  return <ProjectDetail project={project} />;
+  return <DetalheProjeto projeto={projeto} />;
 }

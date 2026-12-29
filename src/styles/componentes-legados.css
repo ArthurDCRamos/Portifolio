@@ -1,0 +1,9 @@
+
+/* =========================================
+   ABOUT — CAMADA DE FUNDO
+   Migrar para o modulo About futuramente.
+========================================= */
+
+.about-bg-layer {
+  --nav-height: 70px;
+}

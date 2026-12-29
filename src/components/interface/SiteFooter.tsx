@@ -1,38 +1,34 @@
 
-"use client";
-
 import Link from "next/link";
 
-const disciplines = ["CODE", "DESIGN", "SYSTEMS", "MOTION"] as const;
+import {
+  areasAtuacaoRodape,
+  informacoesRodape,
+  linksNavegacaoRodape,
+} from "./dados-rodape";
 
-const navigation = [
-  { code: "01", label: "PROJECTS", href: "/projects/" },
-  { code: "02", label: "ABOUT", href: "/about/" },
-  { code: "03", label: "CONTACT", href: "/contact/" },
-  { code: "AR", label: "HOME", href: "/" },
-] as const;
-
-export default function SiteFooter() {
+export default function RodapeSite() {
   return (
-    <footer className="relative z-20 isolate flex min-h-svh w-full items-start bg-obsidian text-warm-ash">
+    <footer className="rodape-site relative z-20 isolate flex min-h-svh w-full items-start bg-obsidian text-warm-ash">
 
       <div className="w-full px-6 pt-16 pb-12 md:px-10 md:pt-20 lg:px-16">
 
         <div className="w-full">
 
-          {/* MAIN CONTENT */}
+          {/* CONTEUDO PRINCIPAL */}
+
           <div className="grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-20">
 
-            {/* IDENTITY */}
+            {/* IDENTIDADE */}
+
             <section className="flex flex-col items-start">
 
               <span className="terminal-label">
                 IDENTITY / 01
               </span>
 
-              <h2 className="mt-6 font-display text-4xl font-semibold tracking-[-0.04em] text-warm-ash sm:text-5x1 lg:text-6xl">
-                ARTHUR DC
-                RAMOS
+              <h2 className="mt-6 font-display text-4xl font-semibold tracking-[-0.04em] text-warm-ash sm:text-5xl lg:text-6xl">
+                ARTHUR DC RAMOS
               </h2>
 
               <span className="mt-4 font-mono text-[10px] tracking-[0.18em] text-industrial-amber">
@@ -44,15 +40,17 @@ export default function SiteFooter() {
                 experiences.
               </p>
 
-              {/* DISCIPLINES */}
+              {/* AREAS DE ATUACAO */}
+
               <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-                {disciplines.map((item, idx) => (
+                {areasAtuacaoRodape.map((area, indice) => (
                   <span
-                    key={item}
+                    key={area}
                     className="font-mono text-[9px] tracking-[0.14em] text-machine-grey"
                   >
-                    {item}
-                    {idx !== disciplines.length - 1 && (
+                    {area}
+
+                    {indice !== areasAtuacaoRodape.length - 1 && (
                       <span className="ml-4 text-industrial-amber/60">
                         /
                       </span>
@@ -61,7 +59,8 @@ export default function SiteFooter() {
                 ))}
               </div>
 
-              {/* SYSTEM STATUS */}
+              {/* STATUS DO SISTEMA */}
+
               <div className="mt-12 flex items-center gap-3">
                 <span className="h-1.5 w-1.5 rounded-full bg-industrial-amber" />
 
@@ -72,7 +71,8 @@ export default function SiteFooter() {
 
             </section>
 
-            {/* NAVIGATION */}
+            {/* NAVEGACAO */}
+
             <section className="flex flex-col items-start">
 
               <span className="terminal-label">
@@ -88,22 +88,23 @@ export default function SiteFooter() {
               </p>
 
               {/* LINKS */}
+
               <nav
-                aria-label="Footer navigation"
+                aria-label="Navegação do rodapé"
                 className="mt-8 flex flex-col items-start gap-5"
               >
-                {navigation.map((item) => (
+                {linksNavegacaoRodape.map((item) => (
                   <Link
-                    key={item.code}
-                    href={item.href}
+                    key={item.codigo}
+                    href={item.endereco}
                     className="group flex items-center gap-5 transition-colors duration-300"
                   >
                     <span className="font-mono text-[10px] tracking-wider text-machine-grey transition-colors duration-300 group-hover:text-industrial-amber">
-                      {item.code}
+                      {item.codigo}
                     </span>
 
                     <span className="font-display text-xl font-medium tracking-[0.04em] text-warm-ash transition-colors duration-300 group-hover:text-industrial-amber sm:text-2xl">
-                      {item.label}
+                      {item.rotulo}
                     </span>
 
                     <span className="translate-y-0.5 text-sm text-industrial-amber opacity-0 transition-all duration-300 group-hover:translate-x-2 group-hover:opacity-100">
@@ -117,36 +118,30 @@ export default function SiteFooter() {
 
           </div>
 
-          {/* BOTTOM INFORMATION */}
+          {/* INFORMACOES INFERIORES */}
+
           <div className="mt-24 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-8">
 
-            <div className="flex flex-col items-start gap-2">
-              <span className="terminal-meta text-industrial-amber/80">COPYRIGHT</span>
-              <span className="terminal-meta">
-                © 2026 ARTHUR DC RAMOS
-              </span>
-            </div>
+            {informacoesRodape.map((informacao) => (
+              <div
+                key={informacao.rotulo}
+                className="flex flex-col items-start gap-2"
+              >
+                <span className="terminal-meta text-industrial-amber/80">
+                  {informacao.rotulo}
+                </span>
 
-            <div className="flex flex-col items-start gap-2">
-              <span className="terminal-meta text-industrial-amber/80">LOCATION</span>
-              <span className="terminal-meta">
-                SÃO PAULO / BR
-              </span>
-            </div>
-
-            <div className="flex flex-col items-start gap-2">
-              <span className="terminal-meta text-industrial-amber/80">DEVELOPMENT</span>
-              <span className="terminal-meta">
-                DESIGNED & DEVELOPED BY AR
-              </span>
-            </div>
-
-            <div className="flex flex-col items-start gap-2">
-              <span className="terminal-meta text-industrial-amber/80">TRANSMISSION</span>
-              <span className="font-mono text-[9px] tracking-wider text-industrial-amber/50">
-                END OF TRANSMISSION
-              </span>
-            </div>
+                <span
+                  className={
+                    "destaque" in informacao && informacao.destaque
+                      ? "font-mono text-[9px] tracking-wider text-industrial-amber/50"
+                      : "terminal-meta"
+                  }
+                >
+                  {informacao.valor}
+                </span>
+              </div>
+            ))}
 
           </div>
 

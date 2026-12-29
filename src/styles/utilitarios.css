@@ -1,0 +1,113 @@
+
+/* =========================================
+   APRESENTACAO
+========================================= */
+
+.presentation-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* =========================================
+   SISTEMA DE GRADE
+========================================= */
+
+@utility portfolio-grid {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 2vw, 64px);
+  column-gap: clamp(12px, 1.5vw, 24px);
+  row-gap: clamp(24px, 3vw, 48px);
+}
+
+/* =========================================
+   INTERFACE TERMINAL
+========================================= */
+
+@utility terminal-frame {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgb(120 129 125 / 0.25);
+  background: rgb(8 9 10 / 0.1);
+  backdrop-filter: blur(1px);
+}
+
+@utility terminal-cell {
+  position: relative;
+  min-width: 0;
+  padding: clamp(12px, 1.5vw, 24px);
+}
+
+@utility terminal-divider-x {
+  border-bottom: 1px solid rgb(120 129 125 / 0.22);
+}
+
+@utility terminal-divider-y {
+  border-right: 1px solid rgb(120 129 125 / 0.22);
+}
+
+/* =========================================
+   IDENTIFICADORES TECNICOS
+========================================= */
+
+@utility terminal-label {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-industrial-amber);
+}
+
+@utility terminal-meta {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: rgb(120 129 125 / 0.85);
+}
+
+/* =========================================
+   NAVEGACAO TERMINAL
+========================================= */
+
+@utility terminal-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+/* =========================================
+   ELEMENTOS DE DESTAQUE
+========================================= */
+
+@utility terminal-accent {
+  border: 1px solid rgb(217 154 53 / 0.45);
+  color: var(--color-industrial-amber);
+  background: rgb(217 154 53 / 0.05);
+}
+
+/* =========================================
+   INDICADORES DE ESTADO
+========================================= */
+
+@utility terminal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}

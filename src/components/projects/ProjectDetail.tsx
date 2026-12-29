@@ -1,191 +1,204 @@
-import type { ReadmeSection } from "@/lib/github";
-import type { Project } from "@/types/project";
 
-import ProjectArtwork from "./ProjectArtwork";
+import type { ReadmeSection as SecaoReadme } from "@/lib/github";
+import type { Project as Projeto } from "@/types/project";
 
-type ProjectWithSections = Project & {
-  readmeSections?: ReadmeSection[];
+import ArteProjeto from "./ProjectArtwork";
+
+type ProjetoComSecoes = Projeto & {
+  readmeSections?: SecaoReadme[];
 };
 
-interface ProjectDetailProps {
-  project: ProjectWithSections;
+interface PropriedadesDetalheProjeto {
+  projeto: ProjetoComSecoes;
 }
 
-export default function ProjectDetail({
-  project,
-}: ProjectDetailProps) {
-  const hasReadmeSections =
-    Array.isArray(project.readmeSections) && project.readmeSections.length > 0;
+export default function DetalheProjeto({
+  projeto,
+}: PropriedadesDetalheProjeto) {
+  const secoesReadme = Array.isArray(projeto.readmeSections)
+    ? projeto.readmeSections
+    : [];
+
+  const possuiSecoesReadme = secoesReadme.length > 0;
 
   return (
-    <article className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16">
+    <article className="detalhe-projeto">
 
-      <header className="max-w-3xl">
-        <p className="font-mono text-[10px] tracking-[0.2em] text-[#D99A42]">
-          PROJECT / {project.category.toUpperCase()}
+      {/* IDENTIFICAÇÃO DO PROJETO */}
+      <header className="detalhe-projeto__cabecalho">
+        <p className="detalhe-projeto__identificacao">
+          PROJECT / {projeto.category.toUpperCase()}
         </p>
 
-        <h1 className="mt-6 text-5xl tracking-tight sm:text-7xl">
-          {project.title}
+        <h1 className="detalhe-projeto__titulo">
+          {projeto.title}
         </h1>
 
-        <p className="mt-7 text-base leading-8 text-white/55">
-          {project.summary}
+        <p className="detalhe-projeto__resumo">
+          {projeto.summary}
         </p>
       </header>
 
-      <div className="mt-14">
-        <ProjectArtwork
-          project={project}
-          className="aspect-[16/8] w-full"
-        />
+      {/* ARTE DO PROJETO */}
+      <div className="detalhe-projeto__arte">
+        <ArteProjeto projeto={projeto} />
       </div>
 
-      {hasReadmeSections ? (
-        <div className="divide-y divide-white/10 border-b border-white/10">
-          {project.readmeSections!.map((section) => (
-            <section key={section.id} className="py-14">
-              <p className="font-mono text-[10px] tracking-widest text-[#D99A42]">
-                {section.code} / {section.label}
+      {/* CONTEÚDO DO README */}
+      {possuiSecoesReadme ? (
+        <div className="detalhe-projeto__readme">
+          {secoesReadme.map((secao) => (
+            <section
+              key={secao.id}
+              className="detalhe-projeto__readme-secao"
+            >
+              <p className="detalhe-projeto__identificacao">
+                {secao.code} / {secao.label}
               </p>
 
-              <h2 className="mt-4 text-3xl text-white">
-                {section.title}
+              <h2 className="detalhe-projeto__titulo-secao">
+                {secao.title}
               </h2>
 
               <div
-                className="mt-6 space-y-4 text-sm leading-7 text-white/65 [&_a]:text-[#D99A42] [&_a]:underline [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1.5 [&_code]:py-0.5 [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:text-white [&_h4]:mt-5 [&_h4]:text-base [&_h4]:text-white [&_img]:my-5 [&_img]:max-h-[460px] [&_img]:w-auto [&_img]:max-w-full [&_li]:ml-5 [&_li]:list-disc [&_ol]:ml-5 [&_ol]:list-decimal [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-white/10 [&_pre]:bg-white/[0.03] [&_pre]:p-4 [&_ul]:space-y-1.5"
-                dangerouslySetInnerHTML={{ __html: section.html }}
+                className="detalhe-projeto__readme-html"
+                dangerouslySetInnerHTML={{ __html: secao.html }}
               />
             </section>
           ))}
         </div>
       ) : (
         <>
-          <section className="grid gap-12 border-b border-white/10 py-16 lg:grid-cols-2">
-
+          {/* VISÃO GERAL */}
+          <section className="detalhe-projeto__secao-dupla">
             <div>
-              <p className="font-mono text-[10px] tracking-widest text-[#D99A42]">
+              <p className="detalhe-projeto__identificacao">
                 01 / OVERVIEW
               </p>
 
-              <h2 className="mt-5 text-3xl">
+              <h2 className="detalhe-projeto__titulo-secao">
                 Project Overview
               </h2>
             </div>
 
-            <p className="text-sm leading-8 text-white/55">
-              {project.overview}
+            <p className="detalhe-projeto__texto">
+              {projeto.overview}
             </p>
-
           </section>
 
-          <section className="grid gap-10 border-b border-white/10 py-16 md:grid-cols-2">
-
+          {/* DESAFIO E SOLUÇÃO */}
+          <section className="detalhe-projeto__secao-dupla detalhe-projeto__desafio-solucao">
             <div>
-              <p className="font-mono text-[10px] tracking-widest text-[#D99A42]">
+              <p className="detalhe-projeto__identificacao">
                 02 / CHALLENGE
               </p>
 
-              <h2 className="mt-5 text-2xl">The Challenge</h2>
+              <h2 className="detalhe-projeto__titulo-secundario">
+                The Challenge
+              </h2>
 
-              <p className="mt-5 text-sm leading-8 text-white/55">
-                {project.challenge}
+              <p className="detalhe-projeto__texto detalhe-projeto__texto--espacado">
+                {projeto.challenge}
               </p>
             </div>
 
             <div>
-              <p className="font-mono text-[10px] tracking-widest text-[#D99A42]">
+              <p className="detalhe-projeto__identificacao">
                 03 / SOLUTION
               </p>
 
-              <h2 className="mt-5 text-2xl">The Solution</h2>
+              <h2 className="detalhe-projeto__titulo-secundario">
+                The Solution
+              </h2>
 
-              <p className="mt-5 text-sm leading-8 text-white/55">
-                {project.solution}
+              <p className="detalhe-projeto__texto detalhe-projeto__texto--espacado">
+                {projeto.solution}
               </p>
             </div>
-
           </section>
         </>
       )}
 
-      <section className="border-b border-white/10 py-16">
-
-        <p className="font-mono text-[10px] tracking-widest text-[#D99A42]">
+      {/* ARQUITETURA */}
+      <section className="detalhe-projeto__arquitetura">
+        <p className="detalhe-projeto__identificacao">
           04 / ARCHITECTURE
         </p>
 
-        <h2 className="mt-5 text-3xl">
+        <h2 className="detalhe-projeto__titulo-secao">
           Technical Structure
         </h2>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-
-          {project.architecture.map((item, index) => (
+        <div className="detalhe-projeto__modulos">
+          {projeto.architecture.map((modulo, indice) => (
             <div
-              key={`${item.name}-${index}`}
-              className="border border-white/10 bg-white/[0.02] p-6"
+              key={`${modulo.name}-${indice}`}
+              className="detalhe-projeto__modulo"
             >
-              <span className="font-mono text-[10px] text-[#D99A42]">
-                MODULE / {String(index + 1).padStart(2, "0")}
+              <span className="detalhe-projeto__identificacao">
+                MODULE / {String(indice + 1).padStart(2, "0")}
               </span>
 
-              <h3 className="mt-6 text-xl">
-                {item.name}
+              <h3 className="detalhe-projeto__modulo-titulo">
+                {modulo.name}
               </h3>
 
-              <p className="mt-4 text-sm leading-7 text-white/50">
-                {item.responsibility}
+              <p className="detalhe-projeto__texto">
+                {modulo.responsibility}
               </p>
             </div>
           ))}
-
         </div>
-
       </section>
 
-      <section className="grid gap-10 py-16 md:grid-cols-2">
+      {/* TECNOLOGIAS E ESTADO ATUAL */}
+      <section className="detalhe-projeto__secao-final">
 
+        {/* TECNOLOGIAS */}
         <div>
-          <p className="font-mono text-[10px] tracking-widest text-[#D99A42]">
+          <p className="detalhe-projeto__identificacao">
             05 / TECHNOLOGY
           </p>
 
-          <h2 className="mt-5 text-3xl">Technology Stack</h2>
+          <h2 className="detalhe-projeto__titulo-secao">
+            Technology Stack
+          </h2>
 
-          <div className="mt-7 flex flex-wrap gap-2">
-            {project.technologies.map((technology, index) => (
+          <div className="detalhe-projeto__tecnologias">
+            {projeto.technologies.map((tecnologia, indice) => (
               <span
-                key={`${technology}-${index}`}
-                className="border border-white/10 px-3 py-2 font-mono text-[10px] text-white/60"
+                key={`${tecnologia}-${indice}`}
+                className="detalhe-projeto__tecnologia"
               >
-                {technology}
+                {tecnologia}
               </span>
             ))}
           </div>
         </div>
 
+        {/* ESTADO ATUAL */}
         <div>
-          <p className="font-mono text-[10px] tracking-widest text-[#D99A42]">
+          <p className="detalhe-projeto__identificacao">
             06 / CURRENT STATE
           </p>
 
-          <h2 className="mt-5 text-3xl">Development</h2>
+          <h2 className="detalhe-projeto__titulo-secao">
+            Development
+          </h2>
 
-          <p className="mt-7 text-sm leading-8 text-white/50">
-            {project.currentState}
+          <p className="detalhe-projeto__texto detalhe-projeto__texto--espacado">
+            {projeto.currentState}
           </p>
 
-          {project.links && project.links.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {project.links.map((link) => (
+          {projeto.links && projeto.links.length > 0 && (
+            <div className="detalhe-projeto__links">
+              {projeto.links.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   target={link.external ? "_blank" : undefined}
                   rel={link.external ? "noopener noreferrer" : undefined}
-                  className="border border-white/15 px-3 py-2 font-mono text-[10px] text-white/75 transition hover:border-[#D99A42] hover:text-[#D99A42]"
+                  className="detalhe-projeto__link-externo"
                 >
                   {link.label}
                 </a>

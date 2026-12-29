@@ -1,0 +1,17 @@
+
+/* =========================================
+   IDENTIDADE VISUAL DO RODAPE
+========================================= */
+
+.rodape-site {
+  background-image:
+    linear-gradient(
+      rgb(8 9 10 / 0.40),
+      rgb(8 9 10 / 0.40)
+    ),
+    url("/Portifolio/images/footer-overlay.png");
+
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}

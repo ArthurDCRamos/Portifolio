@@ -1,7 +1,7 @@
 
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import SiteLayout from "@/components/interface/SiteLayout";
+import LayoutDoSite from "@/components/interface/LayoutDoSite";
 import TerminalWindow from "@/components/about/TerminalWindow";
 import StickyLayerStack, { type NodeItem } from "@/components/about/StickyLayerStack";
 import { experiences } from "@/data/about/experiences";
@@ -201,37 +201,8 @@ export default function AboutPage() {
   },
 ];
 
-  const typeNodes: NodeItem[] = [
-    {
-      id: "type-exp",
-      indexLabel: "SCHEMA / EXPERIENCE_ITEM",
-      reference: "AR.TYPE.01",
-      status: "MODEL",
-      title: "ExperienceItem",
-      subtitle: "src/data/about/types.ts",
-      description:
-        "Contrato de dados para empresas, períodos, destaques e status de atuação.",
-      tags: ["id", "reference", "company", "area", "highlights"],
-      footerLeft: "DATA CONTRACT",
-      footerRight: "TYPE / 01",
-    },
-    {
-      id: "type-disc",
-      indexLabel: "SCHEMA / DISCIPLINE_ITEM",
-      reference: "AR.TYPE.02",
-      status: "MODEL",
-      title: "DisciplineItem",
-      subtitle: "src/data/about/types.ts",
-      description:
-        "Estrutura usada para registrar áreas de expertise e ferramentas associadas.",
-      tags: ["id", "reference", "title", "description", "tools"],
-      footerLeft: "DATA CONTRACT",
-      footerRight: "TYPE / 02",
-    },
-  ];
-
   return (
-    <SiteLayout activePage="about">
+    <LayoutDoSite paginaAtiva="about">
       <div
         className={`about-bg-layer relative -mb-[100svh] min-h-dvh w-full overflow-x-clip bg-obsidian ${
           DEBUG_COLORS ? "ring-4 ring-inset ring-[#ff1e38]" : ""
@@ -478,6 +449,6 @@ export default function AboutPage() {
           />
         </div>
       </div>
-    </SiteLayout>
+    </LayoutDoSite>
   );
 }

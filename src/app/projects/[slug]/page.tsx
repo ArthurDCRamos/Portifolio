@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import SiteLayout from "@/components/interface/SiteLayout";
+import LayoutDoSite from "@/components/interface/LayoutDoSite";
 import ProjectPageContent from "./ProjectPageContent";
 
 import { projects as fallbackProjects } from "@/data/projects";
@@ -107,10 +107,10 @@ function ProjectLoading() {
 
 export default function ProjectPage({ params }: ProjectPageProps) {
   return (
-    <SiteLayout activePage="projects">
+    <LayoutDoSite paginaAtiva="projects">
       <Suspense fallback={<ProjectLoading />}>
         <ProjectPageContent params={params} />
       </Suspense>
-    </SiteLayout>
+    </LayoutDoSite>
   );
 }

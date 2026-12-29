@@ -319,7 +319,7 @@ export default function HomeTerminalExplorer() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-medium tracking-wider">
-                          {section.code} // {section.label}
+                          {section.code}{" // "}{section.label}
                         </span>
                         <span className="font-mono text-[10px] text-industrial-amber">
                           {isActive ? "■" : "→"}

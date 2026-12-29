@@ -1,17 +1,17 @@
 
-import SiteLayout from "@/components/interface/SiteLayout";
+import LayoutDoSite from "@/components/interface/LayoutDoSite";
 
-import HomeHero from "@/components/home/HomeHero";
-import HomeTerminalExplorer from "@/components/home/HomeTerminalExplorer";
+import HeroInicio from "@/components/home/HeroInicio";
+import ExploradorTerminalInicio from "@/components/home/ExploradorTerminalInicio";
 
 export default function HomePage() {
   return (
-    <SiteLayout
-      activePage="home"
-      headerVariant="overlay"
+    <LayoutDoSite
+      paginaAtiva="home"
+      varianteCabecalho="overlay"
     >
-      <HomeHero />
-      <HomeTerminalExplorer />
-    </SiteLayout>
+      <HeroInicio />
+      <ExploradorTerminalInicio />
+    </LayoutDoSite>
   );
 }

@@ -1,0 +1,815 @@
+
+/* =========================================
+   PROJECT DETAIL
+   ========================================= */
+
+.detalhe-projeto {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 5rem 1.5rem;
+}
+
+/* -----------------------------------------
+   CABEÇALHO
+   ----------------------------------------- */
+
+.detalhe-projeto__cabecalho {
+  max-width: 48rem;
+}
+
+.detalhe-projeto__identificacao {
+  margin: 0;
+
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+
+  color: var(--color-industrial-amber);
+}
+
+.detalhe-projeto__titulo {
+  margin-top: 1.5rem;
+
+  font-size: 3rem;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.detalhe-projeto__resumo {
+  margin-top: 1.75rem;
+
+  font-size: 1rem;
+  line-height: 2rem;
+
+  color: rgb(255 255 255 / 55%);
+}
+
+/* -----------------------------------------
+   ARTE DO PROJETO
+   Reutiliza .arte-projeto existente
+   ----------------------------------------- */
+
+.detalhe-projeto__arte {
+  margin-top: 3.5rem;
+}
+
+.detalhe-projeto__arte .arte-projeto {
+  width: 100%;
+  aspect-ratio: 16 / 8;
+}
+
+/* =========================================
+   README
+   ========================================= */
+
+.detalhe-projeto__readme {
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.detalhe-projeto__readme-secao {
+  padding-block: 3.5rem;
+}
+
+.detalhe-projeto__readme-secao + .detalhe-projeto__readme-secao {
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.detalhe-projeto__titulo-secao {
+  margin-top: 1.25rem;
+
+  font-size: 1.875rem;
+  line-height: 1.25;
+}
+
+.detalhe-projeto__readme-html {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  margin-top: 1.5rem;
+
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+
+  color: rgb(255 255 255 / 65%);
+}
+
+.detalhe-projeto__readme-html a {
+  color: var(--color-industrial-amber);
+  text-decoration: underline;
+}
+
+.detalhe-projeto__readme-html code {
+  padding: 0.125rem 0.375rem;
+
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 10%);
+}
+
+.detalhe-projeto__readme-html h3 {
+  margin-top: 1.5rem;
+
+  font-size: 1.125rem;
+  color: white;
+}
+
+.detalhe-projeto__readme-html h4 {
+  margin-top: 1.25rem;
+
+  font-size: 1rem;
+  color: white;
+}
+
+.detalhe-projeto__readme-html img {
+  width: auto;
+  max-width: 100%;
+  max-height: 460px;
+
+  margin-block: 1.25rem;
+}
+
+.detalhe-projeto__readme-html li {
+  margin-left: 1.25rem;
+  list-style: disc;
+}
+
+.detalhe-projeto__readme-html ol {
+  margin-left: 1.25rem;
+  list-style: decimal;
+}
+
+.detalhe-projeto__readme-html ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.detalhe-projeto__readme-html pre {
+  overflow-x: auto;
+
+  padding: 1rem;
+
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 3%);
+}
+
+.detalhe-projeto__readme-html pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* =========================================
+   OVERVIEW / CHALLENGE / SOLUTION
+   ========================================= */
+
+.detalhe-projeto__secao-dupla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+
+  padding-block: 4rem;
+
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.detalhe-projeto__desafio-solucao {
+  gap: 2.5rem;
+}
+
+.detalhe-projeto__titulo-secundario {
+  margin-top: 1.25rem;
+  font-size: 1.5rem;
+}
+
+.detalhe-projeto__texto {
+  font-size: 0.875rem;
+  line-height: 2rem;
+
+  color: rgb(255 255 255 / 55%);
+}
+
+.detalhe-projeto__texto--espacado {
+  margin-top: 1.25rem;
+}
+
+/* =========================================
+   ARCHITECTURE
+   ========================================= */
+
+.detalhe-projeto__arquitetura {
+  padding-block: 4rem;
+
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.detalhe-projeto__modulos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+
+  margin-top: 2.5rem;
+}
+
+.detalhe-projeto__modulo {
+  padding: 1.5rem;
+
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 2%);
+}
+
+.detalhe-projeto__modulo-titulo {
+  margin-top: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.detalhe-projeto__modulo .detalhe-projeto__texto {
+  margin-top: 1rem;
+}
+
+/* =========================================
+   TECHNOLOGY / CURRENT STATE
+   ========================================= */
+
+.detalhe-projeto__secao-final {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+
+  padding-block: 4rem;
+}
+
+.detalhe-projeto__tecnologias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  margin-top: 1.75rem;
+}
+
+.detalhe-projeto__tecnologia {
+  padding: 0.5rem 0.75rem;
+
+  border: 1px solid rgb(255 255 255 / 10%);
+
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+
+  color: rgb(255 255 255 / 60%);
+}
+
+/* -----------------------------------------
+   LINKS EXTERNOS
+   ----------------------------------------- */
+
+.detalhe-projeto__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  margin-top: 1.5rem;
+}
+
+.detalhe-projeto__link-externo {
+  padding: 0.5rem 0.75rem;
+
+  border: 1px solid rgb(255 255 255 / 15%);
+
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+
+  color: rgb(255 255 255 / 75%);
+
+  transition:
+    border-color 300ms,
+    color 300ms;
+}
+
+.detalhe-projeto__link-externo:hover {
+  border-color: var(--color-industrial-amber);
+  color: var(--color-industrial-amber);
+}
+
+/* =========================================
+   RESPONSIVIDADE
+   ========================================= */
+
+@media (min-width: 640px) {
+  .detalhe-projeto {
+    padding-inline: 2.5rem;
+  }
+
+  .detalhe-projeto__titulo {
+    font-size: 4.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .detalhe-projeto__desafio-solucao,
+  .detalhe-projeto__secao-final {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detalhe-projeto__modulos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .detalhe-projeto {
+    padding-inline: 4rem;
+  }
+
+  .detalhe-projeto__secao-dupla:not(.detalhe-projeto__desafio-solucao) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* =========================================
+   PROJECT ARTWORK
+   ========================================= */
+
+.arte-projeto {
+  position: relative;
+  isolation: isolate;
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+
+  border: 0;
+  background: var(--color-graphite);
+
+  transition: filter 500ms;
+}
+
+.arte-projeto__imagem {
+  object-fit: cover;
+}
+
+.arte-projeto__sem-capa {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  background: var(--arte-projeto-fundo, var(--color-obsidian));
+}
+
+.arte-projeto__simbolo {
+  width: 2.75rem;
+  height: 2.75rem;
+
+  color: var(--arte-projeto-acento, var(--color-industrial-amber));
+  opacity: 0.4;
+
+  transition: opacity 300ms;
+}
+
+.arte-projeto__metadados {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  padding: 0.75rem 1rem;
+
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-machine-grey) 30%, transparent);
+
+  background: color-mix(
+    in srgb,
+    var(--color-obsidian) 80%,
+    transparent
+  );
+
+  backdrop-filter: blur(4px);
+}
+
+.arte-projeto__categoria {
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+
+  color: var(--arte-projeto-acento);
+}
+
+.arte-projeto__ano {
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+
+  color: color-mix(
+    in srgb,
+    var(--color-warm-ash) 55%,
+    transparent
+  );
+}
+
+/* =========================================
+   PROJECT CARD
+   ========================================= */
+
+.cartao-projeto {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  border: 1px solid
+    color-mix(in srgb, var(--color-industrial-amber) 30%, transparent);
+
+  background: color-mix(
+    in srgb,
+    var(--color-obsidian) 40%,
+    transparent
+  );
+
+  transition: border-color 500ms;
+}
+
+.cartao-projeto:hover,
+.cartao-projeto:focus-within {
+  border-color: var(--color-industrial-amber);
+}
+
+/* -----------------------------------------
+   VARIANTES
+   ----------------------------------------- */
+
+.cartao-projeto--grade {
+  width: 100%;
+}
+
+.cartao-projeto--carrossel {
+  width: min(82vw, 400px);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+/* -----------------------------------------
+   CORNER DETAILS
+   ----------------------------------------- */
+
+.cartao-projeto__canto {
+  position: absolute;
+  z-index: 10;
+
+  width: 0.5rem;
+  height: 0.5rem;
+
+  border-color: var(--color-amber-light, var(--color-industrial-amber));
+  border-style: solid;
+  border-width: 0;
+
+  pointer-events: none;
+}
+
+.cartao-projeto__canto--superior-esquerdo {
+  top: -2px;
+  left: -2px;
+
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.cartao-projeto__canto--superior-direito {
+  top: -2px;
+  right: -2px;
+
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.cartao-projeto__canto--inferior-esquerdo {
+  bottom: -2px;
+  left: -2px;
+
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.cartao-projeto__canto--inferior-direito {
+  right: -2px;
+  bottom: -2px;
+
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+/* -----------------------------------------
+   LINK
+   ----------------------------------------- */
+
+.cartao-projeto__link {
+  display: block;
+  outline: none;
+}
+
+.cartao-projeto__link:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-obsidian),
+    0 0 0 4px var(--color-industrial-amber);
+}
+
+/* =========================================
+   PROJECT IDENTIFICATION
+   ========================================= */
+
+.cartao-projeto__cabecalho {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-industrial-amber) 40%, transparent);
+}
+
+.cartao-projeto__identificacao {
+  display: inline-flex;
+  align-items: center;
+
+  margin-top: -1px;
+  margin-left: -1px;
+
+  padding: 0.5rem 1.5rem;
+
+  background: var(--color-industrial-amber);
+
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+
+  color: var(--color-obsidian);
+}
+
+/* =========================================
+   PROJECT STATUS
+   ========================================= */
+
+.cartao-projeto__status {
+  display: inline-flex;
+  align-items: center;
+
+  margin-top: -1px;
+  margin-right: -1px;
+
+  padding: 0.5rem 0.75rem;
+
+  border-left: 1px solid;
+  border-radius: 0;
+
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.cartao-projeto__status--completed {
+  border-color: rgb(16 185 129 / 30%);
+  color: #34d399;
+  background: rgb(16 185 129 / 5%);
+}
+
+.cartao-projeto__status--in-progress {
+  border-color: rgb(245 158 11 / 30%);
+  color: #fbbf24;
+  background: rgb(245 158 11 / 5%);
+}
+
+.cartao-projeto__status--experimental {
+  border-color: rgb(14 165 233 / 30%);
+  color: #38bdf8;
+  background: rgb(14 165 233 / 5%);
+}
+
+/* =========================================
+   ARTWORK INTERACTION
+   ========================================= */
+
+.cartao-projeto:hover .arte-projeto,
+.cartao-projeto:focus-within .arte-projeto {
+  filter: brightness(1.25);
+}
+
+.cartao-projeto:hover .arte-projeto__simbolo,
+.cartao-projeto:focus-within .arte-projeto__simbolo {
+  opacity: 0.75;
+}
+
+/* =========================================
+   PROJECT TITLE
+   ========================================= */
+
+.cartao-projeto__titulo-area {
+  padding: 1rem;
+}
+
+.cartao-projeto__titulo {
+  margin: 0;
+
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+
+  color: var(--color-warm-ash);
+
+  transition: color 300ms;
+}
+
+.cartao-projeto:hover .cartao-projeto__titulo,
+.cartao-projeto:focus-within .cartao-projeto__titulo {
+  color: var(--color-industrial-amber);
+}
+
+/* =========================================
+   EXPANDABLE CONTENT
+   ========================================= */
+
+.cartao-projeto__conteudo {
+  display: grid;
+  grid-template-rows: 0fr;
+
+  opacity: 0;
+
+  transition:
+    grid-template-rows 500ms ease-in-out,
+    opacity 500ms ease-in-out;
+}
+
+.cartao-projeto:hover .cartao-projeto__conteudo,
+.cartao-projeto:focus-within .cartao-projeto__conteudo {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.cartao-projeto__conteudo-interno {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* =========================================
+   DESCRIPTION
+   ========================================= */
+
+.cartao-projeto__descricao-area {
+  padding: 0 1rem;
+}
+
+.cartao-projeto__descricao {
+  margin: 0;
+  padding-top: 1rem;
+
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-machine-grey) 20%, transparent);
+
+  font-family: var(--fonte-corpo);
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+
+  color: color-mix(
+    in srgb,
+    var(--color-warm-ash) 55%,
+    transparent
+  );
+}
+
+/* =========================================
+   TECHNOLOGIES
+   ========================================= */
+
+.cartao-projeto__tecnologias {
+  margin: 1.25rem 1rem 0;
+  padding-top: 1rem;
+
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-machine-grey) 20%, transparent);
+}
+
+.cartao-projeto__rotulo-tecnologias {
+  display: block;
+  margin-bottom: 0.75rem;
+
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+
+  color: var(--color-warm-ash);
+}
+
+.cartao-projeto__lista-tecnologias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cartao-projeto__tecnologia {
+  padding: 0.25rem 0.5rem;
+
+  border: 1px solid
+    color-mix(in srgb, var(--color-machine-grey) 25%, transparent);
+
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+
+  color: color-mix(
+    in srgb,
+    var(--color-warm-ash) 55%,
+    transparent
+  );
+
+  transition: border-color 300ms;
+}
+
+.cartao-projeto:hover .cartao-projeto__tecnologia,
+.cartao-projeto:focus-within .cartao-projeto__tecnologia {
+  border-color: color-mix(
+    in srgb,
+    var(--color-industrial-amber) 30%,
+    transparent
+  );
+}
+
+/* =========================================
+   PROJECT ACTION
+   ========================================= */
+
+.cartao-projeto__acao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 1.25rem;
+  padding: 1rem;
+
+  border-top: 1px solid
+    color-mix(in srgb, var(--color-industrial-amber) 35%, transparent);
+
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+
+  color: var(--color-industrial-amber);
+
+  transition: background-color 300ms;
+}
+
+.cartao-projeto:hover .cartao-projeto__acao,
+.cartao-projeto:focus-within .cartao-projeto__acao {
+  background: color-mix(
+    in srgb,
+    var(--color-industrial-amber) 5%,
+    transparent
+  );
+}
+
+.cartao-projeto__seta {
+  font-size: 0.875rem;
+  transition: transform 300ms;
+}
+
+.cartao-projeto:hover .cartao-projeto__seta,
+.cartao-projeto:focus-within .cartao-projeto__seta {
+  transform: translateX(0.25rem);
+}
+
+/* =========================================
+   RESPONSIVE - PROJECT CARD
+   ========================================= */
+
+@media (min-width: 768px) {
+  .cartao-projeto__titulo-area {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .cartao-projeto__descricao-area {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .cartao-projeto__tecnologias {
+    margin-right: 1.25rem;
+    margin-left: 1.25rem;
+  }
+
+  .cartao-projeto__acao {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+  }
+}

@@ -1,0 +1,65 @@
+
+/* =========================================
+   FUNDACAO GLOBAL
+========================================= */
+
+:root {
+  --cor-fundo: #08090A;
+  --cor-texto: #D8D2C5;
+
+  color-scheme: dark;
+
+  /* SISTEMA TIPOGRAFICO */
+
+  --fonte-base-mono:
+    var(--fonte-mono-base, var(--font-ibm-plex, monospace));
+
+  --fonte-titulo: var(--fonte-base-mono);
+  --fonte-sub: var(--fonte-base-mono);
+  --fonte-corpo: var(--fonte-base-mono);
+  --fonte-mono: var(--fonte-base-mono);
+}
+
+/* =========================================
+   PALETA DA MARCA
+========================================= */
+
+@theme {
+  /* FUNDACAO */
+
+  --color-obsidian: #08090A;
+  --color-graphite: #17191B;
+
+  /* NEUTROS */
+
+  --color-warm-ash: #D8D2C5;
+  --color-machine-grey: #78817D;
+
+  /* DESTAQUES */
+
+  --color-industrial-amber: #D99A35;
+  --color-oxidized-copper: #A65E32;
+
+  /* CORES COMPLEMENTARES */
+
+  --color-signal-red: #A7473B;
+  --color-amber-light: #E9B766;
+
+  /* ELEMENTOS ESPECIAIS */
+
+  --color-signal-green: #77977D;
+  --color-signal-blue: #6887A5;
+}
+
+/* =========================================
+   INTEGRACAO COM TAILWIND
+========================================= */
+
+@theme inline {
+  --color-background: var(--cor-fundo);
+  --color-foreground: var(--cor-texto);
+
+  --font-sans: var(--fonte-corpo);
+  --font-display: var(--fonte-titulo);
+  --font-mono: var(--fonte-mono);
+}

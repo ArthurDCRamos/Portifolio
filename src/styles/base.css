@@ -1,0 +1,19 @@
+
+/* =========================================
+   DOCUMENTO GLOBAL
+========================================= */
+
+html {
+  background: var(--cor-fundo);
+  scroll-behavior: smooth;
+}
+
+/* =========================================
+   CORPO DA APLICACAO
+========================================= */
+
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo), Arial, sans-serif;
+}

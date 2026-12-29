@@ -1,14 +1,21 @@
-import Image from "next/image";
-import type { Project } from "@/types/project";
 
-interface ProjectArtworkProps {
-  project: Project;
-  className?: string;
+import Image from "next/image";
+import type { CSSProperties } from "react";
+
+import type { Project as Projeto } from "@/types/project";
+
+interface PropriedadesArteProjeto {
+  projeto: Projeto;
 }
 
-const themes = {
+interface TemaArteProjeto {
+  fundo: string;
+  acento: string;
+}
+
+const temasArteProjeto = {
   amber: {
-    background: `
+    fundo: `
       radial-gradient(
         circle at 55% 45%,
         color-mix(in srgb, var(--color-industrial-amber) 30%, var(--color-graphite)) 0%,
@@ -16,11 +23,11 @@ const themes = {
         var(--color-obsidian) 100%
       )
     `,
-    accent: "var(--color-industrial-amber)",
+    acento: "var(--color-industrial-amber)",
   },
 
   steel: {
-    background: `
+    fundo: `
       radial-gradient(
         circle at 55% 45%,
         color-mix(in srgb, var(--color-signal-blue) 28%, var(--color-graphite)) 0%,
@@ -28,11 +35,11 @@ const themes = {
         var(--color-obsidian) 100%
       )
     `,
-    accent: "var(--color-signal-blue)",
+    acento: "var(--color-signal-blue)",
   },
 
   copper: {
-    background: `
+    fundo: `
       radial-gradient(
         circle at 55% 45%,
         color-mix(in srgb, var(--color-oxidized-copper) 35%, var(--color-graphite)) 0%,
@@ -40,98 +47,79 @@ const themes = {
         var(--color-obsidian) 100%
       )
     `,
-    accent: "var(--color-oxidized-copper)",
+    acento: "var(--color-oxidized-copper)",
   },
-} satisfies Record<
-  Project["visual"],
-  { background: string; accent: string }
->;
+} satisfies Record<Projeto["visual"], TemaArteProjeto>;
 
-export default function ProjectArtwork({
-  project,
-  className = "",
-}: ProjectArtworkProps) {
-  const theme = themes[project.visual] ?? themes.amber;
-  const initial = project.title?.trim().charAt(0).toUpperCase() || "#";
-  const categoryLabel = (project.category || "REPOSITORY").toUpperCase();
+export default function ArteProjeto({
+  projeto,
+}: PropriedadesArteProjeto) {
+  const tema = temasArteProjeto[projeto.visual] ?? temasArteProjeto.amber;
+
+  const rotuloCategoria = (
+    projeto.category || "REPOSITORY"
+  ).toUpperCase();
+
+  const propriedadesTema = {
+    "--arte-projeto-fundo": tema.fundo,
+    "--arte-projeto-acento": tema.acento,
+  } as CSSProperties;
 
   return (
     <div
-      className={`
-        relative isolate
-        aspect-[16/10]
-        min-w-0
-        overflow-hidden
-        border border-machine-grey/25
-        bg-graphite
-        ${className}
-      `}
+      className="arte-projeto"
+      style={propriedadesTema}
     >
-
-      {/* PROJECT COVER */}
-      {project.cover ? (
+      {/* CAPA DO PROJETO */}
+      {projeto.cover ? (
         <Image
-          src={project.cover}
-          alt={`Imagem do projeto ${project.title}`}
+          src={projeto.cover}
+          alt={`Imagem do projeto ${projeto.title}`}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover"
+          className="arte-projeto__imagem"
         />
       ) : (
         <div
           aria-hidden="true"
-          className="
-            relative flex h-full w-full items-center justify-center
-            bg-obsidian
-          "
+          className="arte-projeto__sem-capa"
         >
           <svg
             viewBox="0 0 100 100"
-            className="
-              h-11 w-11
-              stroke-industrial-amber/30
-              transition-colors duration-300
-              group-hover:stroke-industrial-amber/65
-            "
+            className="arte-projeto__simbolo"
             fill="none"
           >
-            <line x1="16" y1="16" x2="84" y2="84" strokeWidth="1.25" />
-            <line x1="84" y1="16" x2="16" y2="84" strokeWidth="1.25" />
+            <line
+              x1="16"
+              y1="16"
+              x2="84"
+              y2="84"
+              stroke="currentColor"
+              strokeWidth="1.25"
+            />
+
+            <line
+              x1="84"
+              y1="16"
+              x2="16"
+              y2="84"
+              stroke="currentColor"
+              strokeWidth="1.25"
+            />
           </svg>
         </div>
       )}
 
-      {/* PROJECT METADATA */}
-      <div className="
-        absolute bottom-0 left-0 right-0
-        flex items-center justify-between
-        gap-3
-        border-t border-machine-grey/30
-        bg-obsidian/80
-        px-4 py-3
-        backdrop-blur-sm
-      ">
-
-        <span
-          className="
-            font-mono text-[9px]
-            tracking-[0.18em]
-          "
-          style={{ color: theme.accent }}
-        >
-          {categoryLabel}
+      {/* METADADOS DO PROJETO */}
+      <div className="arte-projeto__metadados">
+        <span className="arte-projeto__categoria">
+          {rotuloCategoria}
         </span>
 
-        <span className="
-          font-mono text-[9px]
-          tracking-wider
-          text-warm-ash/55
-        ">
-          {project.year}
+        <span className="arte-projeto__ano">
+          {projeto.year}
         </span>
-
       </div>
-
     </div>
   );
 }

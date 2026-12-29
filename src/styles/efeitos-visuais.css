@@ -1,0 +1,81 @@
+
+/* =========================================
+   BRILHO TIPOGRAFICO
+========================================= */
+
+.brilho-titulo {
+  text-shadow:
+    0 0 6px rgba(235, 228, 216, 0.35),
+    0 0 18px rgba(217, 154, 66, 0.28),
+    0 0 38px rgba(217, 154, 66, 0.14);
+}
+
+.brilho-texto {
+  text-shadow:
+    0 0 5px rgba(217, 154, 66, 0.22),
+    0 0 14px rgba(217, 154, 66, 0.10);
+}
+
+.brilho-verde {
+  text-shadow:
+    0 0 6px rgba(74, 222, 128, 0.45),
+    0 0 16px rgba(74, 222, 128, 0.18);
+}
+
+.brilho-sutil {
+  text-shadow:
+    0 0 5px rgba(217, 154, 66, 0.16);
+}
+
+/* =========================================
+   INTERACOES E DESTAQUES
+========================================= */
+
+.link-brilho-ambar {
+  transition:
+    color 300ms ease,
+    text-shadow 300ms ease;
+}
+
+.link-brilho-ambar:hover {
+  text-shadow:
+    0 0 8px rgba(217, 154, 66, 0.45),
+    0 0 20px rgba(217, 154, 66, 0.18);
+}
+
+/* =========================================
+   VINHETA DE CONTRASTE
+========================================= */
+
+.camada-contraste {
+  background:
+    radial-gradient(
+      circle at var(--contraste-centro, 68% 50%),
+      transparent var(--contraste-abertura, 34%),
+      rgba(8, 9, 10, 0.68) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(8, 9, 10, 0.94) 0%,
+      rgba(8, 9, 10, 0.78) 3%,
+      rgba(8, 9, 10, 0.20) 7%,
+      rgba(8, 9, 10, 0.05) 10%
+    );
+}
+
+/* =========================================
+   LINHAS DE VARREDURA
+========================================= */
+
+.linhas-varredura {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.24) 0px,
+      rgba(0, 0, 0, 0.24) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+
+  opacity: var(--opacidade-varredura, 0.30);
+}
