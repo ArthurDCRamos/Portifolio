@@ -1,14 +1,21 @@
-&#x20;\<p align="center">   \<a href="[https://arthurdcramos.github.io/Portifolio/](https://arthurdcramos.github.io/Portifolio/)">     \<strong>VIEW LIVE PORTFOLIO ↗\</strong>   \</a> \</p>
+<p align="center">
+  <a href="https://arthurdcramos.github.io/Portifolio/">
+    <strong>VIEW LIVE PORTFOLIO ↗</strong>
+  </a>
+</p>
 
-\<h1 align="center">   \<img     src="public/images/FavLogo.svg"     alt="Arthur DC Ramos"     width="36"     height="36"   />   Arthur DC Ramos — Portfolio \</h1>
+<h1 align="center">
+  <img src="./public/images/FavLogo.svg" alt="" width="36" height="36" />
+  Arthur DC Ramos — Portfolio
+</h1>
 
-\<p align="center">
-&#x20; \<strong>Software Development · Graphic Design · 3D\</strong>
-\</p>
+<p align="center">
+  <strong>Software Development · Graphic Design · 3D</strong>
+</p>
 
-\<p align="center">
-&#x20; Personal portfolio developed with Next.js, React, TypeScript and Three.js.
-\</p>
+<p align="center">
+  Personal portfolio developed with Next.js, React, TypeScript and Three.js.
+</p>
 
 ---
 
@@ -16,24 +23,24 @@
 
 An interactive digital portfolio focused on software development, engineering and visual design.
 
-The project combines technical development and visual identity through an interface inspired by industrial systems and interactive digital environments.
+The project brings together software development and visual design in an interface inspired by industrial systems and interactive digital environments.
 
 ## Technology Stack
 
-| Technology        | Purpose                                     |
-| ----------------- | ------------------------------------------- |
-| Next.js           | Application framework and static generation |
-| React             | Component-based interface                   |
-| TypeScript        | Type-safe development                       |
-| Three.js          | 3D graphics and rendering                   |
-| React Three Fiber | React integration for Three.js              |
-| Tailwind CSS      | Utility-first styling                       |
+| Technology | Purpose |
+|---|---|
+| Next.js | Application framework and static generation |
+| React | Component-based interface |
+| TypeScript | Type-safe application development |
+| Three.js | 3D graphics and rendering |
+| React Three Fiber | React integration for Three.js |
+| Tailwind CSS | Utility-first styling |
 
 ## Architecture
 
-The application follows a modular structure, separating interface components, project data, external integrations and visual styles.
+The application follows a modular structure, separating routes, interface components, project data, external integrations and visual styles.
 
-The first version uses Next.js static export and is designed for deployment through GitHub Pages.
+The first version is a statically exported application designed for deployment through GitHub Pages.
 
 ## Roadmap
 
@@ -89,27 +96,27 @@ npm run lint
 
 The portfolio is configured for static deployment through GitHub Pages.
 
-Current Next.js configuration:
+The Next.js configuration uses:
 
-- `output: "export"` — generates static output.
-- `trailingSlash: true` — enables trailing slashes on routes.
-- `basePath: "/Portifolio"` — applied when `GITHUB_PAGES=true`.
-- `images.unoptimized: true` — supports static image export.
+- `output: "export"` to generate static output.
+- `trailingSlash: true` for route compatibility.
+- `basePath: "/Portifolio"` when `GITHUB_PAGES=true`.
+- `images.unoptimized: true` for static image export.
 
 Deployment automation is configured in `.github/deploy.yml`.
 
 ## Live Website
 
-\<p align="center">
-&#x20; \<a href="[https://arthurdcramos.github.io/Portifolio/](https://arthurdcramos.github.io/Portifolio/)">
-&#x20;   \<strong>arthurdcramos.github.io/Portifolio\</strong>
-&#x20; \</a>
-\</p>
+<p align="center">
+  <a href="https://arthurdcramos.github.io/Portifolio/">
+    <strong>arthurdcramos.github.io/Portifolio</strong>
+  </a>
+</p>
 
 ---
 
-\<p align="center">
-&#x20; Designed and developed by \<strong>Arthur DC Ramos\</strong>.
-&#x20; \<br />
-&#x20; Software · Design · Engineering
-\</p>
+<p align="center">
+  Designed and developed by <strong>Arthur DC Ramos</strong>.
+  <br />
+  Software · Design · Engineering
+</p>
