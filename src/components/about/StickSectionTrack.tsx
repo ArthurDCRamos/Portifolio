@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 
 interface StickySectionTrackProps {
@@ -20,28 +21,32 @@ export default function StickySectionTrack({
 }: StickySectionTrackProps) {
   return (
     <section
+      aria-label={sectionLabel}
       className={`relative w-full ${trackMinHeightClass}`}
       style={{ zIndex }}
     >
-      {/* Barra fixa só do título */}
-      <div
-        className="sticky flex w-full max-w-full items-center justify-between gap-3 border border-industrial-amber/40 bg-obsidian px-4"
+      {/* Barra sticky: identificação da seção */}
+      <header
+        className="sticky flex w-full items-center justify-between gap-3 border border-industrial-amber/40 bg-obsidian px-4"
         style={{
           height: `${HEADER_HEIGHT}px`,
           top: `calc(var(--nav-height, 70px) + ${GAP_BELOW_NAV}px)`,
           zIndex: zIndex + 5,
         }}
       >
-        <span className="truncate font-mono text-[10px] tracking-widest text-industrial-amber">
+        <h2 className="min-w-0 truncate font-mono text-[10px] tracking-widest text-industrial-amber">
           {sectionLabel}
-        </span>
+        </h2>
+
         <span className="shrink-0 font-mono text-[9px] tracking-wider text-machine-grey">
           {layerCountLabel}
         </span>
-      </div>
+      </header>
 
-      {/* Pista onde os filhos (ex.: cards sticky) empilham */}
-      <div className="relative mt-4 w-full">{children}</div>
+      {/* Pista de empilhamento dos elementos sticky */}
+      <div className="relative mt-4 w-full">
+        {children}
+      </div>
     </section>
   );
 }

@@ -32,10 +32,76 @@
 @utility terminal-frame {
   position: relative;
   min-width: 0;
-  border: 1px solid rgb(120 129 125 / 0.25);
-  background: rgb(8 9 10 / 0.1);
+  border: 1px solid var(--terminal-borda);
+  background: var(--terminal-fundo);
   backdrop-filter: blur(1px);
 }
+
+/* =========================================
+   MOLDURA INDUSTRIAL
+   Superficies e paineis principais
+========================================= */
+
+@utility industrial-frame {
+  isolation: isolate;
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-industrial-amber) 42%,
+      transparent
+    );
+
+  box-shadow:
+    0 0 0 1px
+      color-mix(
+        in srgb,
+        var(--color-industrial-amber) 8%,
+        transparent
+      ),
+    inset 0 0 24px
+      color-mix(
+        in srgb,
+        var(--color-industrial-amber) 3%,
+        transparent
+      );
+
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* =========================================
+   MOLDURA NEUTRA
+   Navbar / Main Panels
+========================================= */
+
+@utility neutral-frame {
+  isolation: isolate;
+
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-machine-grey) 25%,
+      transparent
+    );
+
+  box-shadow:
+    inset 0 0 0 1px
+      color-mix(
+        in srgb,
+        var(--color-warm-ash) 10%,
+        transparent
+      );
+
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* =========================================
+   CELULAS E ESPACAMENTO
+========================================= */
 
 @utility terminal-cell {
   position: relative;
@@ -44,11 +110,11 @@
 }
 
 @utility terminal-divider-x {
-  border-bottom: 1px solid rgb(120 129 125 / 0.22);
+  border-bottom: 1px solid var(--terminal-divisoria);
 }
 
 @utility terminal-divider-y {
-  border-right: 1px solid rgb(120 129 125 / 0.22);
+  border-right: 1px solid var(--terminal-divisoria);
 }
 
 /* =========================================
@@ -69,7 +135,7 @@
   font-size: 10px;
   line-height: 1.6;
   letter-spacing: 0.06em;
-  color: rgb(120 129 125 / 0.85);
+  color: var(--terminal-texto-secundario);
 }
 
 /* =========================================
@@ -94,9 +160,9 @@
 ========================================= */
 
 @utility terminal-accent {
-  border: 1px solid rgb(217 154 53 / 0.45);
+  border: 1px solid var(--terminal-acento-borda);
   color: var(--color-industrial-amber);
-  background: rgb(217 154 53 / 0.05);
+  background: var(--terminal-acento-fundo);
 }
 
 /* =========================================

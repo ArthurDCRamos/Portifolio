@@ -1,0 +1,40 @@
+
+/* =========================================================
+   STICKY LAYER STACK
+   External Glass Blur
+========================================================= */
+
+.externalGlassBlur {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+
+  inset: -1vh -1vw -50vh -25vw;
+
+  /* Glass effect */
+
+  background: var(--sticky-glass-tint);
+
+  -webkit-backdrop-filter: blur(48px);
+  backdrop-filter: blur(48px);
+
+  /* Horizontal and vertical fade */
+
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      black 18%,
+      black 82%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 18%,
+      black 82%,
+      transparent 100%
+    );
+
+  mask-composite: intersect;
+}

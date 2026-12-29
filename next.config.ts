@@ -1,17 +1,17 @@
 
 import type { NextConfig } from "next";
 
-const isGithubPages = process.env.GITHUB_PAGES === "true";
+const estaNoGithubPages = process.env.GITHUB_PAGES === "true";
 
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
 
   // Caminho do repositório no GitHub Pages
-  basePath: isGithubPages ? "/Portifolio" : "",
+  basePath: estaNoGithubPages ? "/Portifolio" : "",
 
   // Permite HMR ao acessar o dev server pelo nome da máquina na rede
-  allowedDevOrigins: ["xxxxxxxxxxxxxx"],
+  allowedDevOrigins: ["desktop-mit4m9q"],
 
   images: {
     unoptimized: true,

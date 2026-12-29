@@ -306,6 +306,8 @@ export default function ContactWireframeCanvas() {
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       renderer.render(scene, camera);
+      gridMain.geometry.dispose();
+      gridMats.forEach((mat) => mat.dispose());
     };
 
     window.addEventListener("resize", onResize);

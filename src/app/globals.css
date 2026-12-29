@@ -1,16 +1,34 @@
+/* =========================================================
+   01. FRAMEWORK
+========================================================= */
 
-/* FRAMEWORK */
 @import "tailwindcss";
 
-/* SISTEMA VISUAL */
+
+/* =========================================================
+   02. SISTEMA VISUAL
+   Tema, cores, tipografia e estrutura global.
+========================================================= */
+
 @import "../styles/tema.css";
 @import "../styles/base.css";
-@import "../styles/projetos.css";
-@import "../styles/inicio.css";
 
-/* COMPONENTES E UTILITARIOS */
+
+/* =========================================================
+   03. UTILIDADES E EFEITOS GLOBAIS
+   Classes reutilizáveis em diferentes componentes.
+========================================================= */
+
 @import "../styles/utilitarios.css";
-@import "../styles/componentes-legados.css";
-@import "../styles/rodape.css";
-
 @import "../styles/efeitos-visuais.css";
+
+
+/* =========================================================
+   04. COMPONENTES E PAGINAS
+   Estilos específicos da aplicação.
+========================================================= */
+
+@import "../styles/componentes-legados.css";
+@import "../styles/inicio.css";
+@import "../styles/projetos.css";
+@import "../styles/rodape.css";

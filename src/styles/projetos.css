@@ -1,7 +1,7 @@
 
 /* =========================================
    PROJECT DETAIL
-   ========================================= */
+========================================= */
 
 .detalhe-projeto {
   width: 100%;
@@ -12,7 +12,7 @@
 
 /* -----------------------------------------
    CABEÇALHO
-   ----------------------------------------- */
+----------------------------------------- */
 
 .detalhe-projeto__cabecalho {
   max-width: 48rem;
@@ -42,13 +42,13 @@
   font-size: 1rem;
   line-height: 2rem;
 
-  color: rgb(255 255 255 / 55%);
+  color: var(--projeto-texto-secundario);
 }
 
 /* -----------------------------------------
    ARTE DO PROJETO
    Reutiliza .arte-projeto existente
-   ----------------------------------------- */
+----------------------------------------- */
 
 .detalhe-projeto__arte {
   margin-top: 3.5rem;
@@ -61,10 +61,10 @@
 
 /* =========================================
    README
-   ========================================= */
+========================================= */
 
 .detalhe-projeto__readme {
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid var(--projeto-divisoria);
 }
 
 .detalhe-projeto__readme-secao {
@@ -72,7 +72,7 @@
 }
 
 .detalhe-projeto__readme-secao + .detalhe-projeto__readme-secao {
-  border-top: 1px solid rgb(255 255 255 / 10%);
+  border-top: 1px solid var(--projeto-divisoria);
 }
 
 .detalhe-projeto__titulo-secao {
@@ -92,7 +92,7 @@
   font-size: 0.875rem;
   line-height: 1.75rem;
 
-  color: rgb(255 255 255 / 65%);
+  color: var(--projeto-texto-corpo);
 }
 
 .detalhe-projeto__readme-html a {
@@ -104,21 +104,21 @@
   padding: 0.125rem 0.375rem;
 
   border-radius: 0.25rem;
-  background: rgb(255 255 255 / 10%);
+  background: var(--projeto-fundo-inline);
 }
 
 .detalhe-projeto__readme-html h3 {
   margin-top: 1.5rem;
 
   font-size: 1.125rem;
-  color: white;
+  color: var(--projeto-texto-destaque);
 }
 
 .detalhe-projeto__readme-html h4 {
   margin-top: 1.25rem;
 
   font-size: 1rem;
-  color: white;
+  color: var(--projeto-texto-destaque);
 }
 
 .detalhe-projeto__readme-html img {
@@ -150,8 +150,8 @@
 
   padding: 1rem;
 
-  border: 1px solid rgb(255 255 255 / 10%);
-  background: rgb(255 255 255 / 3%);
+  border: 1px solid var(--projeto-borda-suave);
+  background: var(--projeto-fundo-codigo);
 }
 
 .detalhe-projeto__readme-html pre code {
@@ -162,7 +162,7 @@
 
 /* =========================================
    OVERVIEW / CHALLENGE / SOLUTION
-   ========================================= */
+========================================= */
 
 .detalhe-projeto__secao-dupla {
   display: grid;
@@ -171,7 +171,7 @@
 
   padding-block: 4rem;
 
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid var(--projeto-divisoria);
 }
 
 .detalhe-projeto__desafio-solucao {
@@ -187,7 +187,7 @@
   font-size: 0.875rem;
   line-height: 2rem;
 
-  color: rgb(255 255 255 / 55%);
+  color: var(--projeto-texto-secundario);
 }
 
 .detalhe-projeto__texto--espacado {
@@ -196,12 +196,12 @@
 
 /* =========================================
    ARCHITECTURE
-   ========================================= */
+========================================= */
 
 .detalhe-projeto__arquitetura {
   padding-block: 4rem;
 
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid var(--projeto-divisoria);
 }
 
 .detalhe-projeto__modulos {
@@ -215,8 +215,8 @@
 .detalhe-projeto__modulo {
   padding: 1.5rem;
 
-  border: 1px solid rgb(255 255 255 / 10%);
-  background: rgb(255 255 255 / 2%);
+  border: 1px solid var(--projeto-borda-suave);
+  background: var(--projeto-fundo-codigo);
 }
 
 .detalhe-projeto__modulo-titulo {
@@ -230,7 +230,7 @@
 
 /* =========================================
    TECHNOLOGY / CURRENT STATE
-   ========================================= */
+========================================= */
 
 .detalhe-projeto__secao-final {
   display: grid;
@@ -251,17 +251,17 @@
 .detalhe-projeto__tecnologia {
   padding: 0.5rem 0.75rem;
 
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid var(--projeto-borda-suave);
 
   font-family: var(--fonte-mono);
   font-size: 10px;
 
-  color: rgb(255 255 255 / 60%);
+  color: var(--projeto-texto-secundario);
 }
 
 /* -----------------------------------------
    LINKS EXTERNOS
-   ----------------------------------------- */
+----------------------------------------- */
 
 .detalhe-projeto__links {
   display: flex;
@@ -274,12 +274,12 @@
 .detalhe-projeto__link-externo {
   padding: 0.5rem 0.75rem;
 
-  border: 1px solid rgb(255 255 255 / 15%);
+  border: 1px solid var(--projeto-borda-suave);
 
   font-family: var(--fonte-mono);
   font-size: 10px;
 
-  color: rgb(255 255 255 / 75%);
+  color: var(--projeto-texto-corpo);
 
   transition:
     border-color 300ms,
@@ -293,7 +293,7 @@
 
 /* =========================================
    RESPONSIVIDADE
-   ========================================= */
+========================================= */
 
 @media (min-width: 640px) {
   .detalhe-projeto {
@@ -326,10 +326,9 @@
   }
 }
 
-
 /* =========================================
    PROJECT ARTWORK
-   ========================================= */
+========================================= */
 
 .arte-projeto {
   position: relative;
@@ -422,10 +421,12 @@
 
 /* =========================================
    PROJECT CARD
-   ========================================= */
+========================================= */
 
 .cartao-projeto {
   position: relative;
+  z-index: 0;
+  overflow: visible;
 
   width: 100%;
   min-width: 0;
@@ -444,12 +445,13 @@
 
 .cartao-projeto:hover,
 .cartao-projeto:focus-within {
+  z-index: 30;
   border-color: var(--color-industrial-amber);
 }
 
 /* -----------------------------------------
    VARIANTES
-   ----------------------------------------- */
+----------------------------------------- */
 
 .cartao-projeto--grade {
   width: 100%;
@@ -463,7 +465,7 @@
 
 /* -----------------------------------------
    CORNER DETAILS
-   ----------------------------------------- */
+----------------------------------------- */
 
 .cartao-projeto__canto {
   position: absolute;
@@ -513,10 +515,12 @@
 
 /* -----------------------------------------
    LINK
-   ----------------------------------------- */
+----------------------------------------- */
 
 .cartao-projeto__link {
+  position: relative;
   display: block;
+  overflow: visible;
   outline: none;
 }
 
@@ -528,7 +532,7 @@
 
 /* =========================================
    PROJECT IDENTIFICATION
-   ========================================= */
+========================================= */
 
 .cartao-projeto__cabecalho {
   display: flex;
@@ -560,7 +564,7 @@
 
 /* =========================================
    PROJECT STATUS
-   ========================================= */
+========================================= */
 
 .cartao-projeto__status {
   display: inline-flex;
@@ -580,26 +584,26 @@
 }
 
 .cartao-projeto__status--completed {
-  border-color: rgb(16 185 129 / 30%);
-  color: #34d399;
-  background: rgb(16 185 129 / 5%);
+  border-color: var(--projeto-status-concluido-borda);
+  color: var(--projeto-status-concluido);
+  background: var(--projeto-status-concluido-fundo);
 }
 
 .cartao-projeto__status--in-progress {
-  border-color: rgb(245 158 11 / 30%);
-  color: #fbbf24;
-  background: rgb(245 158 11 / 5%);
+  border-color: var(--projeto-status-andamento-borda);
+  color: var(--projeto-status-andamento);
+  background: var(--projeto-status-andamento-fundo);
 }
 
 .cartao-projeto__status--experimental {
-  border-color: rgb(14 165 233 / 30%);
-  color: #38bdf8;
-  background: rgb(14 165 233 / 5%);
+  border-color: var(--projeto-status-experimental-borda);
+  color: var(--projeto-status-experimental);
+  background: var(--projeto-status-experimental-fundo);
 }
 
 /* =========================================
    ARTWORK INTERACTION
-   ========================================= */
+========================================= */
 
 .cartao-projeto:hover .arte-projeto,
 .cartao-projeto:focus-within .arte-projeto {
@@ -613,7 +617,7 @@
 
 /* =========================================
    PROJECT TITLE
-   ========================================= */
+========================================= */
 
 .cartao-projeto__titulo-area {
   padding: 1rem;
@@ -639,33 +643,133 @@
 
 /* =========================================
    EXPANDABLE CONTENT
-   ========================================= */
+   Floating overlay — no layout displacement
+========================================= */
 
 .cartao-projeto__conteudo {
+  position: absolute;
+
+  top: calc(100% - 1px);
+  left: -1px;
+  right: -1px;
+
+  z-index: 15;
+
   display: grid;
   grid-template-rows: 0fr;
 
+  overflow: visible;
+
   opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  border-inline: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-industrial-amber) 30%,
+      transparent
+    );
+
+  border-bottom: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-industrial-amber) 30%,
+      transparent
+    );
+
+  background: color-mix(
+    in srgb,
+    var(--color-obsidian) 96%,
+    transparent
+  );
+
+  backdrop-filter: blur(8px);
 
   transition:
     grid-template-rows 500ms ease-in-out,
-    opacity 500ms ease-in-out;
+    opacity 350ms ease-in-out,
+    visibility 0s linear 500ms;
+}
+/* =========================================
+   EXPANDED PANEL — BORDER CONTINUITY
+========================================= */
+
+.cartao-projeto__conteudo {
+  transition:
+    grid-template-rows 500ms ease-in-out,
+    opacity 350ms ease-in-out,
+    border-color 300ms ease;
+}
+
+.cartao-projeto:hover .cartao-projeto__conteudo,
+.cartao-projeto:focus-within .cartao-projeto__conteudo {
+  border-inline-color: var(--color-industrial-amber);
+  border-bottom-color: var(--color-industrial-amber);
 }
 
 .cartao-projeto:hover .cartao-projeto__conteudo,
 .cartao-projeto:focus-within .cartao-projeto__conteudo {
   grid-template-rows: 1fr;
+
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+
+  transition:
+    grid-template-rows 500ms ease-in-out,
+    opacity 350ms ease-in-out,
+    visibility 0s;
 }
 
 .cartao-projeto__conteudo-interno {
   min-height: 0;
   overflow: hidden;
+  padding-bottom: 1px;
+}
+
+/* CANTONEIRAS INFERIORES DO PAINEL EXPANDIDO */
+
+.cartao-projeto__conteudo::before,
+.cartao-projeto__conteudo::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+
+  width: 0.5rem;
+  height: 0.5rem;
+
+  border-color: var(--color-amber-light);
+  border-style: solid;
+  border-width: 0;
+
+  pointer-events: none;
+}
+
+.cartao-projeto__conteudo::before {
+  left: -1px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.cartao-projeto__conteudo::after {
+  right: -1px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+/* OCULTA AS CANTONEIRAS DO CARD BASE */
+
+.cartao-projeto:hover .cartao-projeto__canto--inferior-esquerdo,
+.cartao-projeto:hover .cartao-projeto__canto--inferior-direito,
+.cartao-projeto:focus-within .cartao-projeto__canto--inferior-esquerdo,
+.cartao-projeto:focus-within .cartao-projeto__canto--inferior-direito {
+  opacity: 0;
 }
 
 /* =========================================
    DESCRIPTION
-   ========================================= */
+========================================= */
 
 .cartao-projeto__descricao-area {
   padding: 0 1rem;
@@ -682,16 +786,12 @@
   font-size: 0.875rem;
   line-height: 1.75rem;
 
-  color: color-mix(
-    in srgb,
-    var(--color-warm-ash) 55%,
-    transparent
-  );
+  color: var(--projeto-texto-secundario);
 }
 
 /* =========================================
    TECHNOLOGIES
-   ========================================= */
+========================================= */
 
 .cartao-projeto__tecnologias {
   margin: 1.25rem 1rem 0;
@@ -727,11 +827,7 @@
   font-family: var(--fonte-mono);
   font-size: 9px;
 
-  color: color-mix(
-    in srgb,
-    var(--color-warm-ash) 55%,
-    transparent
-  );
+  color: var(--projeto-texto-secundario);
 
   transition: border-color 300ms;
 }
@@ -747,7 +843,7 @@
 
 /* =========================================
    PROJECT ACTION
-   ========================================= */
+========================================= */
 
 .cartao-projeto__acao {
   display: flex;
@@ -790,7 +886,7 @@
 
 /* =========================================
    RESPONSIVE - PROJECT CARD
-   ========================================= */
+========================================= */
 
 @media (min-width: 768px) {
   .cartao-projeto__titulo-area {

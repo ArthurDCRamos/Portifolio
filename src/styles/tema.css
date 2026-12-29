@@ -1,15 +1,28 @@
 
-/* =========================================
-   FUNDACAO GLOBAL
-========================================= */
+/* =========================================================
+   ARTHUR DC RAMOS
+   VISUAL IDENTITY / COLOR SYSTEM
+   ========================================================= */
+
+
+/* =========================================================
+   01. GLOBAL FOUNDATION
+   Default theme: DARK
+   ========================================================= */
 
 :root {
+  /* -----------------------------------------
+     FUNDACAO
+  ----------------------------------------- */
+
   --cor-fundo: #08090A;
   --cor-texto: #D8D2C5;
 
   color-scheme: dark;
 
-  /* SISTEMA TIPOGRAFICO */
+  /* -----------------------------------------
+     SISTEMA TIPOGRAFICO
+  ----------------------------------------- */
 
   --fonte-base-mono:
     var(--fonte-mono-base, var(--font-ibm-plex, monospace));
@@ -18,42 +31,282 @@
   --fonte-sub: var(--fonte-base-mono);
   --fonte-corpo: var(--fonte-base-mono);
   --fonte-mono: var(--fonte-base-mono);
+
+
+  /* =======================================================
+     01.1. EFEITOS VISUAIS — DARK
+     ======================================================= */
+
+  /* Brilhos tipograficos */
+
+  --brilho-neutro: rgba(235, 228, 216, 0.35);
+
+  --brilho-ambar-forte: rgba(217, 154, 66, 0.28);
+  --brilho-ambar-medio: rgba(217, 154, 66, 0.22);
+  --brilho-ambar-suave: rgba(217, 154, 66, 0.14);
+
+  --brilho-verde-forte: rgba(74, 222, 128, 0.45);
+  --brilho-verde-suave: rgba(74, 222, 128, 0.18);
+
+  /* Vinheta de contraste */
+
+  --contraste-vinheta: rgba(8, 9, 10, 0.68);
+
+  --contraste-lateral-forte: rgba(8, 9, 10, 0.94);
+  --contraste-lateral-medio: rgba(8, 9, 10, 0.78);
+  --contraste-lateral-suave: rgba(8, 9, 10, 0.20);
+  --contraste-lateral-minimo: rgba(8, 9, 10, 0.05);
+
+  /* Linhas de varredura */
+
+  --varredura-cor: rgba(0, 0, 0, 0.24);
+
+
+  /* =======================================================
+     01.2. INTERFACE TERMINAL — DARK
+     ======================================================= */
+
+  --terminal-borda: rgb(120 129 125 / 0.25);
+  --terminal-divisoria: rgb(120 129 125 / 0.22);
+
+  --terminal-fundo: rgb(8 9 10 / 0.10);
+
+  --terminal-texto-secundario: rgb(120 129 125 / 0.85);
+
+  --terminal-acento-borda: rgb(217 154 53 / 0.45);
+  --terminal-acento-fundo: rgb(217 154 53 / 0.05);
+
+
+  /* =======================================================
+     01.3. PROJECT DETAIL — DARK
+     ======================================================= */
+
+  /* Tipografia */
+
+  --projeto-texto-secundario: rgb(216 210 197 / 55%);
+  --projeto-texto-corpo: rgb(216 210 197 / 65%);
+  --projeto-texto-destaque: var(--color-warm-ash);
+
+  /* Superficies e divisorias */
+
+  --projeto-divisoria: rgb(120 129 125 / 22%);
+  --projeto-borda-suave: rgb(120 129 125 / 18%);
+
+  --projeto-fundo-codigo: rgb(255 255 255 / 3%);
+  --projeto-fundo-inline: rgb(255 255 255 / 10%);
+
+  /* Status: concluido */
+
+  --projeto-status-concluido: #34D399;
+  --projeto-status-concluido-borda: rgb(16 185 129 / 30%);
+  --projeto-status-concluido-fundo: rgb(16 185 129 / 5%);
+
+  /* Status: em andamento */
+
+  --projeto-status-andamento: #FBBF24;
+  --projeto-status-andamento-borda: rgb(245 158 11 / 30%);
+  --projeto-status-andamento-fundo: rgb(245 158 11 / 5%);
+
+  /* Status: experimental */
+
+  --projeto-status-experimental: #38BDF8;
+  --projeto-status-experimental-borda: rgb(14 165 233 / 30%);
+  --projeto-status-experimental-fundo: rgb(14 165 233 / 5%);
+
+  /* FOOTER OVERLAY — DARK */
+  --rodape-overlay: rgb(8 9 10 / 0.40);
+
+  /* STICKY LAYERS — DARK */
+
+  --sticky-card-shadow-focused:
+    0 -18px 50px rgba(0, 0, 0, 0.96);
+
+  --sticky-card-shadow-default:
+    0 -14px 36px rgba(0, 0, 0, 0.90);
+    /* STICKY GLASS — DARK */
+  --sticky-glass-tint: rgb(8 9 10 / 0.01);
 }
 
-/* =========================================
-   PALETA DA MARCA
-========================================= */
+
+/* =========================================================
+   02. DARK PALETTE
+   Industrial / Obsidian
+   ========================================================= */
 
 @theme {
-  /* FUNDACAO */
+  /* FOUNDATION */
 
   --color-obsidian: #08090A;
   --color-graphite: #17191B;
 
-  /* NEUTROS */
+  /* NEUTRALS */
 
   --color-warm-ash: #D8D2C5;
   --color-machine-grey: #78817D;
 
-  /* DESTAQUES */
+  /* HIGHLIGHTS */
 
   --color-industrial-amber: #D99A35;
   --color-oxidized-copper: #A65E32;
 
-  /* CORES COMPLEMENTARES */
+  /* COMPLEMENTARY */
 
   --color-signal-red: #A7473B;
   --color-amber-light: #E9B766;
 
-  /* ELEMENTOS ESPECIAIS */
+  /* SPECIAL ELEMENTS */
 
   --color-signal-green: #77977D;
   --color-signal-blue: #6887A5;
 }
 
-/* =========================================
-   INTEGRACAO COM TAILWIND
-========================================= */
+
+/* =========================================================
+   03. LIGHT PALETTE
+   Mineral / Industrial
+   Activated with: data-theme="light"
+   ========================================================= */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* -----------------------------------------
+     FUNDACAO
+  ----------------------------------------- */
+
+  --cor-fundo: #F1EFE7;
+  --cor-texto: #252923;
+
+
+  /* -----------------------------------------
+     PALETA PRINCIPAL
+  ----------------------------------------- */
+
+  /* Foundation */
+
+  --color-obsidian: #F1EFE7;
+  --color-graphite: #E5E1D7;
+
+  /* Neutrals */
+
+  --color-warm-ash: #252923;
+  --color-machine-grey: #68716C;
+
+  /* Highlights */
+
+  --color-industrial-amber: #93621D;
+  --color-oxidized-copper: #8D5334;
+
+  /* Complementary */
+
+  --color-signal-red: #98473E;
+  --color-amber-light: #A9762C;
+
+  /* Special elements */
+
+  --color-signal-green: #52785B;
+  --color-signal-blue: #50718D;
+
+
+  /* =======================================================
+     03.1. EFEITOS VISUAIS — LIGHT
+     ======================================================= */
+
+  /* Brilhos tipograficos */
+
+  --brilho-neutro: rgba(37, 41, 35, 0.18);
+
+  --brilho-ambar-forte: rgba(147, 98, 29, 0.24);
+  --brilho-ambar-medio: rgba(147, 98, 29, 0.18);
+  --brilho-ambar-suave: rgba(147, 98, 29, 0.10);
+
+  --brilho-verde-forte: rgba(82, 120, 91, 0.35);
+  --brilho-verde-suave: rgba(82, 120, 91, 0.16);
+
+  /* Vinheta de contraste */
+
+  --contraste-vinheta: rgba(241, 239, 231, 0.72);
+
+  --contraste-lateral-forte: rgba(241, 239, 231, 0.94);
+  --contraste-lateral-medio: rgba(241, 239, 231, 0.78);
+  --contraste-lateral-suave: rgba(241, 239, 231, 0.20);
+  --contraste-lateral-minimo: rgba(241, 239, 231, 0.05);
+
+  /* Linhas de varredura */
+
+  --varredura-cor: rgba(37, 41, 35, 0.10);
+
+
+  /* =======================================================
+     03.2. INTERFACE TERMINAL — LIGHT
+     ======================================================= */
+
+  --terminal-borda: rgb(104 113 108 / 0.35);
+  --terminal-divisoria: rgb(104 113 108 / 0.25);
+
+  --terminal-fundo: rgb(255 255 255 / 0.25);
+
+  --terminal-texto-secundario: rgb(104 113 108 / 0.90);
+
+  --terminal-acento-borda: rgb(147 98 29 / 0.50);
+  --terminal-acento-fundo: rgb(147 98 29 / 0.07);
+
+
+  /* =======================================================
+     03.3. PROJECT DETAIL — LIGHT
+     ======================================================= */
+
+  /* Tipografia */
+
+  --projeto-texto-secundario: rgb(37 41 35 / 68%);
+  --projeto-texto-corpo: rgb(37 41 35 / 78%);
+  --projeto-texto-destaque: #252923;
+
+  /* Superficies e divisorias */
+
+  --projeto-divisoria: rgb(104 113 108 / 25%);
+  --projeto-borda-suave: rgb(104 113 108 / 20%);
+
+  --projeto-fundo-codigo: rgb(37 41 35 / 4%);
+  --projeto-fundo-inline: rgb(37 41 35 / 8%);
+
+  /* Status: concluido */
+
+  --projeto-status-concluido: #28764D;
+  --projeto-status-concluido-borda: rgb(40 118 77 / 35%);
+  --projeto-status-concluido-fundo: rgb(40 118 77 / 7%);
+
+  /* Status: em andamento */
+
+  --projeto-status-andamento: #94620D;
+  --projeto-status-andamento-borda: rgb(148 98 13 / 35%);
+  --projeto-status-andamento-fundo: rgb(148 98 13 / 7%);
+
+  /* Status: experimental */
+
+  --projeto-status-experimental: #326C91;
+  --projeto-status-experimental-borda: rgb(50 108 145 / 35%);
+  --projeto-status-experimental-fundo: rgb(50 108 145 / 7%);
+
+  /* FOOTER OVERLAY — LIGHT */
+  --rodape-overlay: rgb(241 239 231 / 0.48);
+
+  /* STICKY LAYERS — LIGHT */
+
+  --sticky-card-shadow-focused:
+    0 -18px 50px rgba(37, 41, 35, 0.24);
+
+  --sticky-card-shadow-default:
+    0 -14px 36px rgba(37, 41, 35, 0.16);
+    /* STICKY GLASS — LIGHT */
+  --sticky-glass-tint: rgb(241 239 231 / 0.01);
+}
+
+
+/* =========================================================
+   04. TYPOGRAPHY INTEGRATION
+   Tailwind CSS v4
+   ========================================================= */
 
 @theme inline {
   --color-background: var(--cor-fundo);

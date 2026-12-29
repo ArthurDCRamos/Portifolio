@@ -5,26 +5,26 @@
 
 .brilho-titulo {
   text-shadow:
-    0 0 6px rgba(235, 228, 216, 0.35),
-    0 0 18px rgba(217, 154, 66, 0.28),
-    0 0 38px rgba(217, 154, 66, 0.14);
+    0 0 6px var(--brilho-neutro),
+    0 0 18px var(--brilho-ambar-forte),
+    0 0 38px var(--brilho-ambar-suave);
 }
 
 .brilho-texto {
   text-shadow:
-    0 0 5px rgba(217, 154, 66, 0.22),
-    0 0 14px rgba(217, 154, 66, 0.10);
+    0 0 5px var(--brilho-ambar-medio),
+    0 0 14px var(--brilho-ambar-suave);
 }
 
 .brilho-verde {
   text-shadow:
-    0 0 6px rgba(74, 222, 128, 0.45),
-    0 0 16px rgba(74, 222, 128, 0.18);
+    0 0 6px var(--brilho-verde-forte),
+    0 0 16px var(--brilho-verde-suave);
 }
 
 .brilho-sutil {
   text-shadow:
-    0 0 5px rgba(217, 154, 66, 0.16);
+    0 0 5px var(--brilho-ambar-suave);
 }
 
 /* =========================================
@@ -39,8 +39,8 @@
 
 .link-brilho-ambar:hover {
   text-shadow:
-    0 0 8px rgba(217, 154, 66, 0.45),
-    0 0 20px rgba(217, 154, 66, 0.18);
+    0 0 8px var(--brilho-ambar-forte),
+    0 0 20px var(--brilho-ambar-suave);
 }
 
 /* =========================================
@@ -52,14 +52,14 @@
     radial-gradient(
       circle at var(--contraste-centro, 68% 50%),
       transparent var(--contraste-abertura, 34%),
-      rgba(8, 9, 10, 0.68) 100%
+      var(--contraste-vinheta) 100%
     ),
     linear-gradient(
       90deg,
-      rgba(8, 9, 10, 0.94) 0%,
-      rgba(8, 9, 10, 0.78) 3%,
-      rgba(8, 9, 10, 0.20) 7%,
-      rgba(8, 9, 10, 0.05) 10%
+      var(--contraste-lateral-forte) 0%,
+      var(--contraste-lateral-medio) 3%,
+      var(--contraste-lateral-suave) 7%,
+      var(--contraste-lateral-minimo) 10%
     );
 }
 
@@ -71,8 +71,8 @@
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.24) 0px,
-      rgba(0, 0, 0, 0.24) 1px,
+      var(--varredura-cor) 0px,
+      var(--varredura-cor) 1px,
       transparent 1px,
       transparent 3px
     );

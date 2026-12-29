@@ -1,3 +1,4 @@
+
 export interface ExperienceItem {
   id: string;
   reference: string;
@@ -15,4 +16,39 @@ export interface DisciplineItem {
   title: string;
   description: string;
   tools?: string[];
+}
+
+/* =========================================================
+   COMPETENCIES
+   ========================================================= */
+
+export type CompetencyAxisId =
+  | "fundamentals"
+  | "logic"
+  | "structure"
+  | "oop"
+  | "backend"
+  | "apis"
+  | "data"
+  | "practice";
+
+export interface CompetencyAxis {
+  id: CompetencyAxisId;
+  label: string;
+  shortLabel: string;
+}
+
+export type CompetencyRatings = Partial<
+  Record<CompetencyAxisId, number>
+>;
+
+export interface CompetencyProfile {
+  id: string;
+  reference: string;
+  name: string;
+  category: "language" | "web" | "platform";
+  summary: string;
+  description: string;
+  tools: string[];
+  ratings: CompetencyRatings;
 }

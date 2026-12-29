@@ -6,8 +6,8 @@
 .rodape-site {
   background-image:
     linear-gradient(
-      rgb(8 9 10 / 0.40),
-      rgb(8 9 10 / 0.40)
+      var(--rodape-overlay),
+      var(--rodape-overlay)
     ),
     url("/Portifolio/images/footer-overlay.png");
 
