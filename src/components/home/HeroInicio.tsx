@@ -41,7 +41,6 @@ export default function HeroInicio() {
       <div
         aria-hidden="true"
         className="
-          linhas-varredura
           pointer-events-none
           absolute inset-0 z-[2]
         "

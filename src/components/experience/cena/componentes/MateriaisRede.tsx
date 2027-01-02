@@ -6,7 +6,9 @@ import {
   ALVO_NUCLEO as CORE_TARGET,
   FORCA_ATRACAO_NUCLEO as CORE_PULL_STRENGTH,
   VELOCIDADE_ATRACAO_NUCLEO as CORE_PULL_SPEED,
+  ESPESSURA_LINHAS_REDE as NETWORK_LINE_WIDTH,
 } from "../configuracao";
+
 import {
   SOMBRA_VERTICE_LINHAS_REDE as GRAPH_LINE_VERTEX_SHADER,
   SOMBRA_FRAGMENTO_LINHAS_REDE as GRAPH_LINE_FRAGMENT_SHADER,
@@ -30,29 +32,45 @@ type GraphNodeMaterialProps = {
   dissolving: boolean;
 };
 
+/* =========================================================
+   NETWORK LINE MATERIAL
+========================================================= */
+
 function GraphLineMaterial({
   color,
   opacity,
   dissolving,
 }: GraphLineMaterialProps) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
+
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uColor: { value: color.clone() },
       uOpacity: { value: opacity },
       uDissolving: { value: dissolving ? 1 : 0 },
+
       uCoreTarget: { value: CORE_TARGET.clone() },
       uCorePullStrength: { value: CORE_PULL_STRENGTH },
       uCorePullSpeed: { value: CORE_PULL_SPEED },
+
+      uLineWidth: { value: NETWORK_LINE_WIDTH },
+      uResolution: { value: new THREE.Vector2(1, 1) },
     }),
     [color, opacity, dissolving]
   );
 
   useFrame((state) => {
-    if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
-    }
+    if (!materialRef.current) return;
+
+    const materialUniforms = materialRef.current.uniforms;
+
+    materialUniforms.uTime.value = state.clock.elapsedTime;
+
+    materialUniforms.uResolution.value.set(
+      Math.max(state.size.width, 1),
+      Math.max(state.size.height, 1)
+    );
   });
 
   return (
@@ -65,10 +83,14 @@ function GraphLineMaterial({
       depthWrite={false}
       blending={THREE.AdditiveBlending}
       toneMapped={false}
+      side={THREE.DoubleSide}
     />
   );
-  
 }
+
+/* =========================================================
+   NETWORK NODE MATERIAL
+========================================================= */
 
 function GraphNodeMaterial({
   size,
@@ -76,12 +98,14 @@ function GraphNodeMaterial({
   dissolving,
 }: GraphNodeMaterialProps) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
+
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uSize: { value: size },
       uOpacity: { value: opacity },
       uDissolving: { value: dissolving ? 1 : 0 },
+
       uCoreTarget: { value: CORE_TARGET.clone() },
       uCorePullStrength: { value: CORE_PULL_STRENGTH },
       uCorePullSpeed: { value: CORE_PULL_SPEED },
@@ -91,7 +115,8 @@ function GraphNodeMaterial({
 
   useFrame((state) => {
     if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+      materialRef.current.uniforms.uTime.value =
+        state.clock.elapsedTime;
     }
   });
 
@@ -119,11 +144,18 @@ function DissolutionEmbers({
   geometry: THREE.BufferGeometry;
 }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+    }),
+    []
+  );
 
   useFrame((state) => {
     if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+      materialRef.current.uniforms.uTime.value =
+        state.clock.elapsedTime;
     }
   });
 
@@ -143,6 +175,10 @@ function DissolutionEmbers({
   );
 }
 
+/* =========================================================
+   CORE AURA
+========================================================= */
+
 function CoreAura({
   position,
   scale,
@@ -151,16 +187,30 @@ function CoreAura({
   scale: number;
 }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
-  const geometry = useMemo(() => new THREE.PlaneGeometry(13.8, 7.8), []);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+
+  const geometry = useMemo(
+    () => new THREE.PlaneGeometry(13.8, 7.8),
+    []
+  );
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+    }),
+    []
+  );
 
   useFrame((state) => {
     if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+      materialRef.current.uniforms.uTime.value =
+        state.clock.elapsedTime;
     }
   });
 
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(
+    () => () => geometry.dispose(),
+    [geometry]
+  );
 
   return (
     <mesh

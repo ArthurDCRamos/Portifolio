@@ -13,9 +13,19 @@ export const COR_VERMELHO = new THREE.Color(1.25, 0.15, 0.055);
 export const COR_CLARA = new THREE.Color(1.20, 0.82, 0.48);
 
 export const QUANTIDADE_NOS = 340;
-export const QUANTIDADE_CONEXOES = 1200;
-export const QUANTIDADE_PARTICULAS = 1200;
-export const LIMITE_PARTICULAS_FLUXO = 1200;
+export const QUANTIDADE_CONEXOES = 340;
+export const QUANTIDADE_PARTICULAS = 340;
+
+// Distribuição visual das conexões.
+export const PROPORCAO_LINHAS_SIGNAL = 0.15;
+export const PROPORCAO_LINHAS_HOT = 0.04;
+
+export const LIMITE_AFASTAMENTO_NOS = 0.20;
+
+// Espessura das conexões da rede, em pixels.
+export const ESPESSURA_LINHAS_REDE = 2.0;
+
+export const LIMITE_PARTICULAS_FLUXO = 340;
 export const QUANTIDADE_GRUPOS_DISSOLUCAO = 8;
 export const BRASAS_POR_GRUPO = 20;
 export const DURACAO_CICLO_DISSOLUCAO = 18;
@@ -29,7 +39,7 @@ export const ALVO_NUCLEO = new THREE.Vector3(0, 0, 0);
 export const FORCA_ATRACAO_NUCLEO = 0.92;
 export const VELOCIDADE_ATRACAO_NUCLEO = 0.85;
 export const CICLO_DISSOLUCAO_GLSL = DURACAO_CICLO_DISSOLUCAO.toFixed(1);
-export const TEMPO_INATIVIDADE_MS = 600;
+export const TEMPO_INATIVIDADE_MS = 60000;
 export const TEMPO_RECUPERACAO_CONTEXTO_MS = 1500;
 
 export function gerarSemente(indice: number): number {

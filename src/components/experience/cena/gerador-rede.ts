@@ -7,17 +7,24 @@ import {
   QUANTIDADE_NOS as NODE_COUNT,
   QUANTIDADE_NOS_PRINCIPAIS as PRIMARY_NODE_COUNT,
 
+  PROPORCAO_LINHAS_SIGNAL as SIGNAL_LINE_RATIO,
+  PROPORCAO_LINHAS_HOT as HOT_LINE_RATIO,
   COR_AMBAR as HDR_AMBER,
   COR_VERMELHO as HDR_RED,
   COR_CLARA as HDR_PALE,
 
   gerarSemente as seeded,
 } from "./configuracao";
+
 import type {
   ConexaoRede as NetworkEdge,
   DadosRede as NetworkData,
   NoRede as NetworkNode,
 } from "./tipos";
+
+/* =========================================================
+   NODE MOTION ASSIGNMENT
+========================================================= */
 
 function assignRandomNodeMotion(nodes: NetworkNode[]) {
   const indices = nodes.map((_, index) => index);
@@ -62,8 +69,14 @@ function assignRandomNodeMotion(nodes: NetworkNode[]) {
    DISSOLUTION GROUP ASSIGNMENT
 ========================================================= */
 
-function assignDissolveGroups(nodes: NetworkNode[], edges: NetworkEdge[]) {
-  const adjacency: number[][] = Array.from({ length: nodes.length }, () => []);
+function assignDissolveGroups(
+  nodes: NetworkNode[],
+  edges: NetworkEdge[]
+) {
+  const adjacency: number[][] = Array.from(
+    { length: nodes.length },
+    () => []
+  );
 
   edges.forEach((edge) => {
     adjacency[edge.a].push(edge.b);
@@ -84,9 +97,13 @@ function assignDissolveGroups(nodes: NetworkNode[], edges: NetworkEdge[]) {
         if (nodes[i].dissolveGroup >= 0) continue;
 
         let nearestSeedDistance = Infinity;
+
         for (const seed of groupSeeds) {
           const distance = nodes[i].position.distanceTo(seed);
-          if (distance < nearestSeedDistance) nearestSeedDistance = distance;
+
+          if (distance < nearestSeedDistance) {
+            nearestSeedDistance = distance;
+          }
         }
 
         if (nearestSeedDistance > bestDistance) {
@@ -98,8 +115,11 @@ function assignDissolveGroups(nodes: NetworkNode[], edges: NetworkEdge[]) {
 
     if (seedIndex < 0) break;
 
-    const offset = (group / DISSOLVE_GROUP_COUNT + seeded(group + 8100) * 0.10) % 1;
-    const targetSize = 18 + Math.floor(seeded(group + 8200) * 8);
+    const offset =
+      (group / DISSOLVE_GROUP_COUNT + seeded(group + 8100) * 0.10) % 1;
+
+    const targetSize =
+      18 + Math.floor(seeded(group + 8200) * 8);
 
     const assignToGroup = (index: number) => {
       nodes[index].dissolveGroup = group;
@@ -112,17 +132,22 @@ function assignDissolveGroups(nodes: NetworkNode[], edges: NetworkEdge[]) {
 
     assignToGroup(seedIndex);
     assignedCount++;
+
     groupSeeds.push(nodes[seedIndex].position.clone());
 
-    while (queueIndex < queue.length && assignedCount < targetSize) {
+    while (
+      queueIndex < queue.length &&
+      assignedCount < targetSize
+    ) {
       const current = queue[queueIndex++];
 
-      const neighbors = adjacency[current]
-        .filter((index) => nodes[index].dissolveGroup < 0)
-        .sort(
-          (a, b) =>
-            seeded(a * 71 + group * 911) - seeded(b * 71 + group * 911)
-        );
+      const neighbors = adjacency[current].filter(
+        (index) => nodes[index].dissolveGroup < 0
+      ).sort(
+        (a, b) =>
+          seeded(a * 71 + group * 911) -
+          seeded(b * 71 + group * 911)
+      );
 
       for (const neighbor of neighbors) {
         if (assignedCount >= targetSize) break;
@@ -140,7 +165,8 @@ function assignDissolveGroups(nodes: NetworkNode[], edges: NetworkEdge[]) {
     const groupB = nodes[edge.b].dissolveGroup;
 
     if (groupA >= 0 && groupB >= 0 && groupA !== groupB) {
-      edge.dissolveGroup = seeded(index + 7300) > 0.5 ? groupA : groupB;
+      edge.dissolveGroup =
+        seeded(index + 7300) > 0.5 ? groupA : groupB;
     } else {
       edge.dissolveGroup = Math.max(groupA, groupB);
     }
@@ -154,14 +180,20 @@ function assignDissolveGroups(nodes: NetworkNode[], edges: NetworkEdge[]) {
 function getNodeColor(index: number): THREE.Color {
   if (index % 17 === 0) return HDR_RED;
   if (index % 6 === 0) return HDR_PALE;
+
   return HDR_AMBER;
 }
+
+/* =========================================================
+   NODE GEOMETRY
+========================================================= */
 
 function makeNodeGeometry(
   nodes: NetworkNode[],
   indices: number[]
 ): THREE.BufferGeometry {
   const n = indices.length;
+
   const positions = new Float32Array(n * 3);
   const colors = new Float32Array(n * 3);
   const offsets = new Float32Array(n);
@@ -194,43 +226,98 @@ function makeNodeGeometry(
   });
 
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  geometry.setAttribute("aOffset", new THREE.BufferAttribute(offsets, 1));
-  geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
-  geometry.setAttribute("aCorePull", new THREE.BufferAttribute(corePulls, 1));
-  geometry.setAttribute("aExtraGroup", new THREE.BufferAttribute(extraGroups, 1));
-  geometry.setAttribute("aMotionSpeed", new THREE.BufferAttribute(motionSpeeds, 1));
-  geometry.setAttribute("aMotionPhase", new THREE.BufferAttribute(motionPhases, 1));
-  geometry.setAttribute("aMotionAmplitude", new THREE.BufferAttribute(motionAmplitudes, 1));
+
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions, 3)
+  );
+
+  geometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(colors, 3)
+  );
+
+  geometry.setAttribute(
+    "aOffset",
+    new THREE.BufferAttribute(offsets, 1)
+  );
+
+  geometry.setAttribute(
+    "aSeed",
+    new THREE.BufferAttribute(seeds, 1)
+  );
+
+  geometry.setAttribute(
+    "aCorePull",
+    new THREE.BufferAttribute(corePulls, 1)
+  );
+
+  geometry.setAttribute(
+    "aExtraGroup",
+    new THREE.BufferAttribute(extraGroups, 1)
+  );
+
+  geometry.setAttribute(
+    "aMotionSpeed",
+    new THREE.BufferAttribute(motionSpeeds, 1)
+  );
+
+  geometry.setAttribute(
+    "aMotionPhase",
+    new THREE.BufferAttribute(motionPhases, 1)
+  );
+
+  geometry.setAttribute(
+    "aMotionAmplitude",
+    new THREE.BufferAttribute(motionAmplitudes, 1)
+  );
+
   return geometry;
 }
 
+/* =========================================================
+   LINE GEOMETRY
+========================================================= */
+
 type LineArrays = {
   positions: number[];
-  offsets: number[];
-  seeds: number[];
-  affected: number[];
-  corePulls: number[];
-  extraGroups: number[];
-  motionSpeeds: number[];
-  motionPhases: number[];
-  motionAmplitudes: number[];
+
+  startPositions: number[];
+  endPositions: number[];
+
+  startMotion: number[];
+  endMotion: number[];
+
+  startMeta: number[];
+  endMeta: number[];
+
+  lineAlong: number[];
+  lineSide: number[];
 };
 
 function createEmptyLineArrays(): LineArrays {
   return {
     positions: [],
-    offsets: [],
-    seeds: [],
-    affected: [],
-    corePulls: [],
-    extraGroups: [],
-    motionSpeeds: [],
-    motionPhases: [],
-    motionAmplitudes: [],
+
+    startPositions: [],
+    endPositions: [],
+
+    startMotion: [],
+    endMotion: [],
+
+    startMeta: [],
+    endMeta: [],
+
+    lineAlong: [],
+    lineSide: [],
   };
 }
+
+/* =========================================================
+   APPEND LINE
+   Cada conexão é construída com dois triângulos.
+   Os atributos dos dois nós são preservados por vértice.
+========================================================= */
 
 function appendLine(
   target: LineArrays,
@@ -239,12 +326,8 @@ function appendLine(
 ) {
   const start = nodes[edge.a];
   const end = nodes[edge.b];
-  const dissolving = edge.dissolveGroup >= 0;
 
-  target.positions.push(
-    start.position.x, start.position.y, start.position.z,
-    end.position.x, end.position.y, end.position.z
-  );
+  const dissolving = edge.dissolveGroup >= 0;
 
   const groupNode = dissolving
     ? start.dissolveGroup === edge.dissolveGroup
@@ -253,32 +336,157 @@ function appendLine(
     : null;
 
   const offset = groupNode?.dissolveOffset ?? 0;
-  target.offsets.push(offset, offset);
-  target.seeds.push(start.seed, end.seed);
 
-  target.affected.push(
-    dissolving && start.dissolveGroup === edge.dissolveGroup ? 1 : 0,
-    dissolving && end.dissolveGroup === edge.dissolveGroup ? 1 : 0
-  );
+  const affectedStart =
+    dissolving && start.dissolveGroup === edge.dissolveGroup
+      ? 1
+      : 0;
 
-  target.corePulls.push(start.corePull, end.corePull);
-  target.extraGroups.push(start.extraGroup, end.extraGroup);
-  target.motionSpeeds.push(start.motionSpeed, end.motionSpeed);
-  target.motionPhases.push(start.motionPhase, end.motionPhase);
-  target.motionAmplitudes.push(start.motionAmplitude, end.motionAmplitude);
+  const affectedEnd =
+    dissolving && end.dissolveGroup === edge.dissolveGroup
+      ? 1
+      : 0;
+
+  // Dois triângulos formando uma faixa.
+  // along: posição entre o início e o fim.
+  // side: lado da faixa, usado pelo vertex shader.
+  const vertexLayout = [
+    [0, -1],
+    [1, -1],
+    [1, 1],
+
+    [0, -1],
+    [1, 1],
+    [0, 1],
+  ] as const;
+
+  for (const [along, side] of vertexLayout) {
+    // Posição-base interpolada.
+    target.positions.push(
+      THREE.MathUtils.lerp(
+        start.position.x,
+        end.position.x,
+        along
+      ),
+      THREE.MathUtils.lerp(
+        start.position.y,
+        end.position.y,
+        along
+      ),
+      THREE.MathUtils.lerp(
+        start.position.z,
+        end.position.z,
+        along
+      )
+    );
+
+    // Posição original do primeiro nó.
+    target.startPositions.push(
+      start.position.x,
+      start.position.y,
+      start.position.z
+    );
+
+    // Posição original do segundo nó.
+    target.endPositions.push(
+      end.position.x,
+      end.position.y,
+      end.position.z
+    );
+
+    // Movimento do primeiro nó:
+    // speed, phase, amplitude, corePull.
+    target.startMotion.push(
+      start.motionSpeed,
+      start.motionPhase,
+      start.motionAmplitude,
+      start.corePull
+    );
+
+    // Movimento do segundo nó.
+    target.endMotion.push(
+      end.motionSpeed,
+      end.motionPhase,
+      end.motionAmplitude,
+      end.corePull
+    );
+
+    // Metadados do primeiro nó:
+    // extraGroup, seed, dissolveOffset, affected.
+    target.startMeta.push(
+      start.extraGroup,
+      start.seed,
+      offset,
+      affectedStart
+    );
+
+    // Metadados do segundo nó.
+    target.endMeta.push(
+      end.extraGroup,
+      end.seed,
+      offset,
+      affectedEnd
+    );
+
+    target.lineAlong.push(along);
+    target.lineSide.push(side);
+  }
 }
 
-function makeLineGeometry(arrays: LineArrays): THREE.BufferGeometry {
+/* =========================================================
+   CREATE LINE BUFFER GEOMETRY
+========================================================= */
+
+function makeLineGeometry(
+  arrays: LineArrays
+): THREE.BufferGeometry {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(arrays.positions, 3));
-  geometry.setAttribute("aOffset", new THREE.Float32BufferAttribute(arrays.offsets, 1));
-  geometry.setAttribute("aSeed", new THREE.Float32BufferAttribute(arrays.seeds, 1));
-  geometry.setAttribute("aAffected", new THREE.Float32BufferAttribute(arrays.affected, 1));
-  geometry.setAttribute("aCorePull", new THREE.Float32BufferAttribute(arrays.corePulls, 1));
-  geometry.setAttribute("aExtraGroup", new THREE.Float32BufferAttribute(arrays.extraGroups, 1));
-  geometry.setAttribute("aMotionSpeed", new THREE.Float32BufferAttribute(arrays.motionSpeeds, 1));
-  geometry.setAttribute("aMotionPhase", new THREE.Float32BufferAttribute(arrays.motionPhases, 1));
-  geometry.setAttribute("aMotionAmplitude", new THREE.Float32BufferAttribute(arrays.motionAmplitudes, 1));
+
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(arrays.positions, 3)
+  );
+
+  geometry.setAttribute(
+    "aPositionStart",
+    new THREE.Float32BufferAttribute(arrays.startPositions, 3)
+  );
+
+  geometry.setAttribute(
+    "aPositionEnd",
+    new THREE.Float32BufferAttribute(arrays.endPositions, 3)
+  );
+
+  geometry.setAttribute(
+    "aMotionStart",
+    new THREE.Float32BufferAttribute(arrays.startMotion, 4)
+  );
+
+  geometry.setAttribute(
+    "aMotionEnd",
+    new THREE.Float32BufferAttribute(arrays.endMotion, 4)
+  );
+
+  geometry.setAttribute(
+    "aMetaStart",
+    new THREE.Float32BufferAttribute(arrays.startMeta, 4)
+  );
+
+  geometry.setAttribute(
+    "aMetaEnd",
+    new THREE.Float32BufferAttribute(arrays.endMeta, 4)
+  );
+
+  geometry.setAttribute(
+    "aLineAlong",
+    new THREE.Float32BufferAttribute(arrays.lineAlong, 1)
+  );
+
+  geometry.setAttribute(
+    "aLineSide",
+    new THREE.Float32BufferAttribute(arrays.lineSide, 1)
+  );
+
   return geometry;
 }
 
@@ -286,14 +494,18 @@ function makeLineGeometry(arrays: LineArrays): THREE.BufferGeometry {
    EMBER GEOMETRY
 ========================================================= */
 
-function makeEmberGeometry(nodes: NetworkNode[]): THREE.BufferGeometry {
+function makeEmberGeometry(
+  nodes: NetworkNode[]
+): THREE.BufferGeometry {
   const groupMembers: number[][] = Array.from(
     { length: DISSOLVE_GROUP_COUNT },
     () => []
   );
 
   nodes.forEach((node, index) => {
-    if (node.dissolveGroup >= 0) groupMembers[node.dissolveGroup].push(index);
+    if (node.dissolveGroup >= 0) {
+      groupMembers[node.dissolveGroup].push(index);
+    }
   });
 
   const positions: number[] = [];
@@ -309,11 +521,16 @@ function makeEmberGeometry(nodes: NetworkNode[]): THREE.BufferGeometry {
 
   for (let group = 0; group < DISSOLVE_GROUP_COUNT; group++) {
     const members = groupMembers[group];
+
     if (members.length === 0) continue;
 
     for (let i = 0; i < EMBERS_PER_GROUP; i++) {
       const seed = group * 1000 + i * 31 + 5000;
-      const selected = Math.floor(seeded(seed) * members.length);
+
+      const selected = Math.floor(
+        seeded(seed) * members.length
+      );
+
       const node = nodes[members[selected]];
       const radial = node.position.clone().normalize();
 
@@ -325,18 +542,38 @@ function makeEmberGeometry(nodes: NetworkNode[]): THREE.BufferGeometry {
 
       const velocity = radial
         .multiplyScalar(0.42 + seeded(seed + 4) * 0.55)
-        .add(randomDirection.multiplyScalar(0.16 + seeded(seed + 9) * 0.28));
+        .add(
+          randomDirection.multiplyScalar(
+            0.16 + seeded(seed + 9) * 0.28
+          )
+        );
 
       const colorSeed = seeded(seed + 5);
+
       const color = colorSeed > 0.84
         ? HDR_PALE
         : colorSeed > 0.62
           ? HDR_RED
           : HDR_AMBER;
 
-      positions.push(node.position.x, node.position.y, node.position.z);
-      velocities.push(velocity.x, velocity.y, velocity.z);
-      colors.push(color.r, color.g, color.b);
+      positions.push(
+        node.position.x,
+        node.position.y,
+        node.position.z
+      );
+
+      velocities.push(
+        velocity.x,
+        velocity.y,
+        velocity.z
+      );
+
+      colors.push(
+        color.r,
+        color.g,
+        color.b
+      );
+
       offsets.push(node.dissolveOffset);
       delays.push(seeded(seed + 6) * 0.12);
       sizes.push(3.5 + seeded(seed + 7) * 5.0);
@@ -348,16 +585,57 @@ function makeEmberGeometry(nodes: NetworkNode[]): THREE.BufferGeometry {
   }
 
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setAttribute("aVelocity", new THREE.Float32BufferAttribute(velocities, 3));
-  geometry.setAttribute("aOffset", new THREE.Float32BufferAttribute(offsets, 1));
-  geometry.setAttribute("aDelay", new THREE.Float32BufferAttribute(delays, 1));
-  geometry.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
-  geometry.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 1));
-  geometry.setAttribute("aMotionSpeed", new THREE.Float32BufferAttribute(motionSpeeds, 1));
-  geometry.setAttribute("aMotionPhase", new THREE.Float32BufferAttribute(motionPhases, 1));
-  geometry.setAttribute("aMotionAmplitude", new THREE.Float32BufferAttribute(motionAmplitudes, 1));
+
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3)
+  );
+
+  geometry.setAttribute(
+    "color",
+    new THREE.Float32BufferAttribute(colors, 3)
+  );
+
+  geometry.setAttribute(
+    "aVelocity",
+    new THREE.Float32BufferAttribute(velocities, 3)
+  );
+
+  geometry.setAttribute(
+    "aOffset",
+    new THREE.Float32BufferAttribute(offsets, 1)
+  );
+
+  geometry.setAttribute(
+    "aDelay",
+    new THREE.Float32BufferAttribute(delays, 1)
+  );
+
+  geometry.setAttribute(
+    "aSize",
+    new THREE.Float32BufferAttribute(sizes, 1)
+  );
+
+  geometry.setAttribute(
+    "aSeed",
+    new THREE.Float32BufferAttribute(seeds, 1)
+  );
+
+  geometry.setAttribute(
+    "aMotionSpeed",
+    new THREE.Float32BufferAttribute(motionSpeeds, 1)
+  );
+
+  geometry.setAttribute(
+    "aMotionPhase",
+    new THREE.Float32BufferAttribute(motionPhases, 1)
+  );
+
+  geometry.setAttribute(
+    "aMotionAmplitude",
+    new THREE.Float32BufferAttribute(motionAmplitudes, 1)
+  );
+
   return geometry;
 }
 
@@ -367,11 +645,16 @@ function makeEmberGeometry(nodes: NetworkNode[]): THREE.BufferGeometry {
 
 export function createNetwork(): NetworkData {
   const perLayer = Math.floor(NODE_COUNT / 4);
+
   const layerConfig = [
     { count: perLayer, radius: 0.86, phase: 0.00 },
     { count: perLayer, radius: 1.24, phase: 0.31 },
     { count: perLayer, radius: 1.62, phase: 0.67 },
-    { count: NODE_COUNT - perLayer * 3, radius: 1.98, phase: 1.03 },
+    {
+      count: NODE_COUNT - perLayer * 3,
+      radius: 1.98,
+      phase: 1.03,
+    },
   ];
 
   const nodes: NetworkNode[] = [];
@@ -380,7 +663,11 @@ export function createNetwork(): NetworkData {
   layerConfig.forEach((config, layer) => {
     for (let i = 0; i < config.count; i++) {
       const y = 1 - ((i + 0.5) / config.count) * 2;
-      const ringRadius = Math.sqrt(Math.max(0, 1 - y * y));
+
+      const ringRadius = Math.sqrt(
+        Math.max(0, 1 - y * y)
+      );
+
       const angle = goldenAngle * i + config.phase;
 
       const direction = new THREE.Vector3(
@@ -389,12 +676,27 @@ export function createNetwork(): NetworkData {
         Math.sin(angle) * ringRadius
       );
 
-      direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), layer * 0.23);
-      direction.applyAxisAngle(new THREE.Vector3(1, 0, 0), layer * -0.14);
-      direction.applyAxisAngle(new THREE.Vector3(0, 0, 1), layer * 0.09);
+      direction.applyAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        layer * 0.23
+      );
 
-      const radialVariation = (seeded(i + layer * 211) - 0.5) * 0.105;
-      direction.multiplyScalar(config.radius + radialVariation);
+      direction.applyAxisAngle(
+        new THREE.Vector3(1, 0, 0),
+        layer * -0.14
+      );
+
+      direction.applyAxisAngle(
+        new THREE.Vector3(0, 0, 1),
+        layer * 0.09
+      );
+
+      const radialVariation =
+        (seeded(i + layer * 211) - 0.5) * 0.105;
+
+      direction.multiplyScalar(
+        config.radius + radialVariation
+      );
 
       nodes.push({
         position: direction,
@@ -411,21 +713,42 @@ export function createNetwork(): NetworkData {
     }
   });
 
-  type Candidate = { a: number; b: number; score: number };
+  type Candidate = {
+    a: number;
+    b: number;
+    score: number;
+  };
+
   const localCandidates: Candidate[] = [];
   const adjacentCandidates: Candidate[] = [];
   const crossCandidates: Candidate[] = [];
 
   for (let a = 0; a < nodes.length; a++) {
     for (let b = a + 1; b < nodes.length; b++) {
-      const layerDistance = Math.abs(nodes[a].layer - nodes[b].layer);
-      const distance = nodes[a].position.distanceTo(nodes[b].position);
-      const noise = seeded(a * NODE_COUNT + b + layerDistance * 97) * 0.17;
-      const candidate = { a, b, score: distance + noise };
+      const layerDistance = Math.abs(
+        nodes[a].layer - nodes[b].layer
+      );
 
-      if (layerDistance === 0) localCandidates.push(candidate);
-      else if (layerDistance === 1) adjacentCandidates.push(candidate);
-      else crossCandidates.push(candidate);
+      const distance = nodes[a].position.distanceTo(
+        nodes[b].position
+      );
+
+      const noise =
+        seeded(a * NODE_COUNT + b + layerDistance * 97) * 0.17;
+
+      const candidate = {
+        a,
+        b,
+        score: distance + noise,
+      };
+
+      if (layerDistance === 0) {
+        localCandidates.push(candidate);
+      } else if (layerDistance === 1) {
+        adjacentCandidates.push(candidate);
+      } else {
+        crossCandidates.push(candidate);
+      }
     }
   }
 
@@ -436,42 +759,90 @@ export function createNetwork(): NetworkData {
   const edges: NetworkEdge[] = [];
   const edgeKeys = new Set<string>();
 
-  const appendCandidates = (candidates: Candidate[], limit: number) => {
+  const appendCandidates = (
+    candidates: Candidate[],
+    limit: number
+  ) => {
     let added = 0;
+
     for (const candidate of candidates) {
       if (edges.length >= EDGE_COUNT || added >= limit) break;
+
       const key = `${candidate.a}:${candidate.b}`;
+
       if (edgeKeys.has(key)) continue;
+
       edgeKeys.add(key);
-      edges.push({ a: candidate.a, b: candidate.b, dissolveGroup: -1 });
+
+      edges.push({
+        a: candidate.a,
+        b: candidate.b,
+        dissolveGroup: -1,
+      });
+
       added++;
     }
   };
 
-  appendCandidates(localCandidates, Math.floor(EDGE_COUNT * 0.55));
-  appendCandidates(adjacentCandidates, Math.floor(EDGE_COUNT * 0.38));
-  appendCandidates(crossCandidates, Math.floor(EDGE_COUNT * 0.07));
+  appendCandidates(
+    localCandidates,
+    Math.floor(EDGE_COUNT * 0.55)
+  );
+
+  appendCandidates(
+    adjacentCandidates,
+    Math.floor(EDGE_COUNT * 0.38)
+  );
+
+  appendCandidates(
+    crossCandidates,
+    Math.floor(EDGE_COUNT * 0.07)
+  );
 
   if (edges.length < EDGE_COUNT) {
-    const remaining = [...localCandidates, ...adjacentCandidates, ...crossCandidates].sort(
-      (a, b) => a.score - b.score
+    const remaining = [
+      ...localCandidates,
+      ...adjacentCandidates,
+      ...crossCandidates,
+    ].sort((a, b) => a.score - b.score);
+
+    appendCandidates(
+      remaining,
+      EDGE_COUNT - edges.length
     );
-    appendCandidates(remaining, EDGE_COUNT - edges.length);
   }
 
   assignRandomNodeMotion(nodes);
   assignDissolveGroups(nodes, edges);
 
+  /* =======================================================
+     NODE GEOMETRIES
+  ======================================================= */
+
   const stableNodeIndices: number[] = [];
   const dissolvingNodeIndices: number[] = [];
 
   nodes.forEach((node, index) => {
-    if (node.dissolveGroup >= 0) dissolvingNodeIndices.push(index);
-    else stableNodeIndices.push(index);
+    if (node.dissolveGroup >= 0) {
+      dissolvingNodeIndices.push(index);
+    } else {
+      stableNodeIndices.push(index);
+    }
   });
 
-  const nodeGeometry = makeNodeGeometry(nodes, stableNodeIndices);
-  const dissolvingNodeGeometry = makeNodeGeometry(nodes, dissolvingNodeIndices);
+  const nodeGeometry = makeNodeGeometry(
+    nodes,
+    stableNodeIndices
+  );
+
+  const dissolvingNodeGeometry = makeNodeGeometry(
+    nodes,
+    dissolvingNodeIndices
+  );
+
+  /* =======================================================
+     LINE ARRAYS
+  ======================================================= */
 
   const stableLines = {
     base: createEmptyLineArrays(),
@@ -485,36 +856,73 @@ export function createNetwork(): NetworkData {
     hot: createEmptyLineArrays(),
   };
 
-  edges.forEach((edge, index) => {
-    const layerDistance = Math.abs(nodes[edge.a].layer - nodes[edge.b].layer);
-    const dissolving = edge.dissolveGroup >= 0;
-    const target = dissolving ? dissolvingLines : stableLines;
+  const signalThreshold = THREE.MathUtils.clamp(
+    SIGNAL_LINE_RATIO,
+    0,
+    1
+  );
 
+  const hotThreshold = THREE.MathUtils.clamp(
+    HOT_LINE_RATIO,
+    0,
+    signalThreshold
+  );
+
+  edges.forEach((edge, index) => {
+    const dissolving = edge.dissolveGroup >= 0;
+
+    const target = dissolving
+      ? dissolvingLines
+      : stableLines;
+
+    // Conexões principais.
     appendLine(target.base, edge, nodes);
 
-    if (layerDistance > 0 || index % 2 === 0 || index % 5 === 0) {
+    const layerSeed = seeded(index + 51000);
+
+    // Conexões de sinal.
+    if (layerSeed < signalThreshold) {
       appendLine(target.signal, edge, nodes);
     }
 
-    if (index % 19 === 0 || (layerDistance >= 2 && index % 7 === 0)) {
+    // Conexões de destaque.
+    if (layerSeed < hotThreshold) {
       appendLine(target.hot, edge, nodes);
     }
   });
 
-  const flowEdges = edges.filter((edge) => edge.dissolveGroup < 0);
+  const flowEdges = edges.filter(
+    (edge) => edge.dissolveGroup < 0
+  );
+
+  /* =======================================================
+     NETWORK DATA
+  ======================================================= */
 
   return {
     nodes,
     edges,
     flowEdges,
+
     nodeGeometry,
     dissolvingNodeGeometry,
+
     baseLines: makeLineGeometry(stableLines.base),
     signalLines: makeLineGeometry(stableLines.signal),
     hotLines: makeLineGeometry(stableLines.hot),
-    dissolvingBaseLines: makeLineGeometry(dissolvingLines.base),
-    dissolvingSignalLines: makeLineGeometry(dissolvingLines.signal),
-    dissolvingHotLines: makeLineGeometry(dissolvingLines.hot),
+
+    dissolvingBaseLines: makeLineGeometry(
+      dissolvingLines.base
+    ),
+
+    dissolvingSignalLines: makeLineGeometry(
+      dissolvingLines.signal
+    ),
+
+    dissolvingHotLines: makeLineGeometry(
+      dissolvingLines.hot
+    ),
+
     emberGeometry: makeEmberGeometry(nodes),
   };
 }
