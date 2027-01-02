@@ -1,0 +1,28 @@
+
+/* =========================================
+   SISTEMA GLOBAL DE SCROLL SNAP
+========================================= */
+
+.site-scroll-snap {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+}
+
+/* =========================================
+   PONTOS DE ENCAIXE
+========================================= */
+
+.site-snap-section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .site-scroll-snap {
+    scroll-snap-type: y proximity;
+  }
+}

@@ -11,15 +11,21 @@ interface PropriedadesLayoutDoSite {
   children: ReactNode;
   paginaAtiva: PaginaAtiva;
   varianteCabecalho?: "overlay" | "solid";
+  rolagemPorSecoes?: boolean;
 }
 
 export default function LayoutDoSite({
   children,
   paginaAtiva,
   varianteCabecalho = "solid",
+  rolagemPorSecoes = false,
 }: PropriedadesLayoutDoSite) {
+
+  const classeRolagem = rolagemPorSecoes
+  ? "site-scroll-snap h-svh min-h-0 overflow-x-clip overflow-y-auto": "min-h-shv overlow-x-clip";
+
   return (
-    <div className="relative flex min-h-svh w-full flex-col overflow-x-clip bg-obsidian text-warm-ash">
+    <div className={`relative flex w-full flex-col bg-obsidian text-warm-ash ${classeRolagem}`}>
 
       <CabecalhoSite
         paginaAtiva={paginaAtiva}

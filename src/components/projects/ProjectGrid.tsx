@@ -1,19 +1,11 @@
 
 import type { Project as Projeto } from "@/types/project";
 
-import CartaoProjeto  from "./ProjectCard";
-
-// ============================================================
-// PROPRIEDADES
-// ============================================================
+import CartaoProjeto from "./ProjectCard";
 
 interface PropriedadesGradeProjetos {
   projetos: Projeto[];
 }
-
-// ============================================================
-// GRADE DE PROJETOS
-// ============================================================
 
 export default function GradeProjetos({
   projetos,
@@ -25,8 +17,7 @@ export default function GradeProjetos({
       className="terminal-frame w-full overflow-hidden"
       aria-label="Arquivo de projetos"
     >
-
-      {/* CABECALHO DO ARQUIVO */}
+      {/* CABEÇALHO DO ARQUIVO */}
 
       <div
         className="
@@ -59,40 +50,44 @@ export default function GradeProjetos({
           py-4
         "
       >
-        {projetos.map((projeto, indice) => (
-          <div
-            key={projeto.id}
-            className="
-              min-w-0
-              border-t border-machine-grey/20
-              pt-3
-            "
-          >
+        {projetos.map((projeto, indice) => {
+          const ultimoProjeto = indice === projetos.length - 1;
 
-            {/* IDENTIFICACAO DO PROJETO */}
+          return (
+            <div
+              key={projeto.id}
+              className={`
+                min-w-0
+                border-t border-machine-grey/20
+                pt-3
+                 ${indice === projetos.length - 1 ? "grade-projetos__item--ultimo" : ""}
+              `}
+            >
+              {/* IDENTIFICAÇÃO DO PROJETO */}
 
-            <div className="mb-2 flex items-center justify-between">
-              <span className="terminal-label">
-                RECORD / {String(indice + 1).padStart(3, "0")}
-              </span>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="terminal-label">
+                  RECORD / {String(indice + 1).padStart(3, "0")}
+                </span>
 
-              <span className="terminal-meta">
-                {projeto.year}
-              </span>
+                <span className="terminal-meta">
+                  {projeto.year}
+                </span>
+              </div>
+
+              {/* CARTÃO DO PROJETO */}
+
+              <CartaoProjeto
+                projeto={projeto}
+                variante="grade"
+              />
+
             </div>
-
-            {/* CARTAO DO PROJETO */}
-
-            <CartaoProjeto 
-              projeto={projeto}
-              variante="grade"
-            />
-
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* RODAPE DO ARQUIVO */}
+      {/* RODAPÉ DO ARQUIVO */}
 
       <div
         className="

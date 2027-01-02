@@ -419,6 +419,7 @@
   );
 }
 
+
 /* =========================================
    PROJECT CARD
 ========================================= */
@@ -643,7 +644,7 @@
 
 /* =========================================
    EXPANDABLE CONTENT
-   Floating overlay — no layout displacement
+   Floating overlay — controlled height
 ========================================= */
 
 .cartao-projeto__conteudo {
@@ -689,24 +690,13 @@
   transition:
     grid-template-rows 500ms ease-in-out,
     opacity 350ms ease-in-out,
-    visibility 0s linear 500ms;
-}
-/* =========================================
-   EXPANDED PANEL — BORDER CONTINUITY
-========================================= */
-
-.cartao-projeto__conteudo {
-  transition:
-    grid-template-rows 500ms ease-in-out,
-    opacity 350ms ease-in-out,
+    visibility 0s linear 500ms,
     border-color 300ms ease;
 }
 
-.cartao-projeto:hover .cartao-projeto__conteudo,
-.cartao-projeto:focus-within .cartao-projeto__conteudo {
-  border-inline-color: var(--color-industrial-amber);
-  border-bottom-color: var(--color-industrial-amber);
-}
+/* =========================================
+   EXPANDED PANEL
+========================================= */
 
 .cartao-projeto:hover .cartao-projeto__conteudo,
 .cartao-projeto:focus-within .cartao-projeto__conteudo {
@@ -716,23 +706,60 @@
   visibility: visible;
   pointer-events: auto;
 
+  border-inline-color: var(--color-industrial-amber);
+  border-bottom-color: var(--color-industrial-amber);
+
   transition:
     grid-template-rows 500ms ease-in-out,
     opacity 350ms ease-in-out,
-    visibility 0s;
+    visibility 0s,
+    border-color 300ms ease;
 }
 
+/* =========================================
+   LAST GRID ITEM
+   Expansion in normal document flow
+========================================= */
+
+.grade-projetos__item--ultimo
+  .cartao-projeto__conteudo {
+  position: relative;
+
+  top: auto;
+  left: auto;
+  right: auto;
+
+  width: calc(100% + 2px);
+
+  margin: -1px -1px 0;
+}
+
+/* =========================================
+   CONTENT AREA
+   Maximum height
+========================================= */
+
 .cartao-projeto__conteudo-interno {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
   min-height: 0;
+
+  max-height: min(28rem, 65svh);
+
   overflow: hidden;
   padding-bottom: 1px;
 }
 
-/* CANTONEIRAS INFERIORES DO PAINEL EXPANDIDO */
+/* =========================================
+   EXPANDED PANEL CORNERS
+========================================= */
 
 .cartao-projeto__conteudo::before,
 .cartao-projeto__conteudo::after {
   content: "";
+
   position: absolute;
   bottom: -1px;
 
@@ -758,7 +785,9 @@
   border-right-width: 2px;
 }
 
-/* OCULTA AS CANTONEIRAS DO CARD BASE */
+/* =========================================
+   BASE CARD CORNERS
+========================================= */
 
 .cartao-projeto:hover .cartao-projeto__canto--inferior-esquerdo,
 .cartao-projeto:hover .cartao-projeto__canto--inferior-direito,
@@ -769,9 +798,21 @@
 
 /* =========================================
    DESCRIPTION
+   Independent internal scrolling
 ========================================= */
 
 .cartao-projeto__descricao-area {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    var(--color-industrial-amber)
+    transparent;
+
   padding: 0 1rem;
 }
 
@@ -794,6 +835,8 @@
 ========================================= */
 
 .cartao-projeto__tecnologias {
+  flex: 0 0 auto;
+
   margin: 1.25rem 1rem 0;
   padding-top: 1rem;
 
@@ -849,6 +892,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+
+  flex: 0 0 auto;
 
   margin-top: 1.25rem;
   padding: 1rem;

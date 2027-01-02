@@ -9,6 +9,7 @@ export default function HomePage() {
     <LayoutDoSite
       paginaAtiva="home"
       varianteCabecalho="overlay"
+      rolagemPorSecoes
     >
       <HeroInicio />
       <ExploradorTerminalInicio />

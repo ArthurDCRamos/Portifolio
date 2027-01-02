@@ -15,22 +15,39 @@ export default function CarrosselProjetos({
   projetos,
 }: PropriedadesCarrosselProjetos) {
   const trilhaRef = useRef<HTMLDivElement | null>(null);
+  const reservaFinalRef = useRef<HTMLDivElement | null>(null);
+
   const [indiceAtivo, definirIndiceAtivo] = useState(0);
 
   const quantidadeProjetos = String(projetos.length).padStart(2, "0");
+
+  /* =========================================
+     RESERVA DE ESPAÇO PARA O HOVER FINAL
+  ========================================= */
+
+
+  /* =========================================
+     NAVEGAÇÃO DO CARROSSEL
+  ========================================= */
 
   function obterPassoRolagem() {
     const trilha = trilhaRef.current;
 
     if (!trilha) return 0;
 
-    const primeiroCartao = trilha.firstElementChild as HTMLElement | null;
+    const primeiroCartao =
+      trilha.querySelector<HTMLElement>(
+        ".cartao-projeto--carrossel"
+      );
 
     const espacamento =
-      Number.parseFloat(window.getComputedStyle(trilha).columnGap) || 0;
+      Number.parseFloat(
+        window.getComputedStyle(trilha).columnGap
+      ) || 0;
 
     return primeiroCartao
-      ? primeiroCartao.getBoundingClientRect().width + espacamento
+      ? primeiroCartao.getBoundingClientRect().width +
+          espacamento
       : trilha.clientWidth * 0.8;
   }
 
@@ -45,7 +62,10 @@ export default function CarrosselProjetos({
 
     const proximoIndice = Math.min(
       projetos.length - 1,
-      Math.max(0, Math.round(trilha.scrollLeft / passo))
+      Math.max(
+        0,
+        Math.round(trilha.scrollLeft / passo)
+      )
     );
 
     definirIndiceAtivo(proximoIndice);
@@ -66,6 +86,10 @@ export default function CarrosselProjetos({
     });
   }
 
+  /* =========================================
+     RENDERIZAÇÃO
+  ========================================= */
+
   return (
     <section
       className="
@@ -77,6 +101,7 @@ export default function CarrosselProjetos({
       aria-label="Featured projects"
     >
       {/* IDENTIFICAÇÃO DO CARROSSEL */}
+
       <div className="flex min-h-8 items-start justify-between gap-3">
         <span
           className="
@@ -98,8 +123,16 @@ export default function CarrosselProjetos({
       </div>
 
       {/* TRILHA DE PROJETOS */}
+
       {projetos.length === 0 ? (
-        <div className="border-t border-machine-grey/30 px-4 py-10 md:px-6 font-mono text-[10px] tracking-widest text-warm-ash/50">
+        <div
+          className="
+            border-t border-machine-grey/30
+            px-4 py-10 md:px-6
+            font-mono text-[10px]
+            tracking-widest text-warm-ash/50
+          "
+        >
           NO ARCHIVE ENTRIES AVAILABLE.
         </div>
       ) : (
@@ -107,10 +140,10 @@ export default function CarrosselProjetos({
           ref={trilhaRef}
           onScroll={atualizarIndiceAtivo}
           className="
-            flex min-w-0
+            flex min-w-0 items-start
             snap-x snap-mandatory
             gap-5 md:gap-7
-            overflow-x-auto
+            overflow-x-auto overflow-y-hidden
             overscroll-x-contain
             scroll-smooth
             border-t border-machine-grey/30
@@ -120,18 +153,39 @@ export default function CarrosselProjetos({
           aria-label="Project carousel"
           tabIndex={0}
         >
-          {projetos.map((projeto) => (
-            <div key={projeto.id} className="min-w-0 shrink-0 snap-start">
+          {projetos.map((projeto, indice) => (
+            <div
+              key={projeto.id}
+              className={`
+                min-w-0 shrink-0 snap-start
+                ${indice === projetos.length - 1 ? "mb-[400px]" : ""}
+              `}
+            >
               <CartaoProjeto
                 projeto={projeto}
                 variante="carrossel"
               />
             </div>
           ))}
+
+          {/* RESERVA INVISÍVEL NO FINAL */}
+
+          <div
+            ref={reservaFinalRef}
+            aria-hidden="true"
+            className="
+              pointer-events-none
+              w-px shrink-0
+              self-start
+              opacity-0
+            "
+            style={{ height: 0 }}
+          />
         </div>
       )}
 
       {/* INFORMAÇÕES E NAVEGAÇÃO */}
+
       <div
         className="
           flex items-center justify-between
@@ -151,7 +205,16 @@ export default function CarrosselProjetos({
             type="button"
             onClick={() => rolarPorEtapa(-1)}
             disabled={indiceAtivo === 0}
-            className="border border-machine-grey/35 px-2.5 py-1 text-warm-ash/70 transition-colors hover:border-industrial-amber hover:text-industrial-amber disabled:opacity-35 cursor-pointer"
+            className="
+              border border-machine-grey/35
+              px-2.5 py-1
+              text-warm-ash/70
+              transition-colors
+              hover:border-industrial-amber
+              hover:text-industrial-amber
+              disabled:opacity-35
+              cursor-pointer
+            "
           >
             ← PREV
           </button>
@@ -163,7 +226,16 @@ export default function CarrosselProjetos({
               projetos.length <= 1 ||
               indiceAtivo >= projetos.length - 1
             }
-            className="border border-industrial-amber/50 px-2.5 py-1 text-industrial-amber transition-colors hover:bg-industrial-amber hover:text-obsidian disabled:opacity-35 cursor-pointer"
+            className="
+              border border-industrial-amber/50
+              px-2.5 py-1
+              text-industrial-amber
+              transition-colors
+              hover:bg-industrial-amber
+              hover:text-obsidian
+              disabled:opacity-35
+              cursor-pointer
+            "
           >
             NEXT →
           </button>

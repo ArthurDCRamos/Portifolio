@@ -410,6 +410,7 @@ export default function HomeTerminalExplorer() {
     <section
       id="explorer"
       className="
+        site-snap-section
         relative isolate flex
         h-[100dvh] w-full shrink-0
         flex-col justify-center
