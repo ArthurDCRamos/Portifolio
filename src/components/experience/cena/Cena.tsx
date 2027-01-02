@@ -161,52 +161,14 @@ function gerarLinhaDestaque(
         .toString()
         .padStart(4, "0");
 
-      const cpu = valorNumerico(
-        semente,
-        base,
-        2,
-        12,
-        98,
-        1,
-      );
-
-      const gpu = valorNumerico(
-        semente,
-        base,
-        3,
-        8,
-        96,
-        1,
-      );
-
-      const latencia = valorNumerico(
-        semente,
-        base,
-        4,
-        0.01,
-        9.99,
-        2,
-      );
-
-      const pacotes = valorNumerico(
-        semente,
-        base,
-        5,
-        1000,
-        999999,
-      );
-
-      const memoria = valorNumerico(
-        semente,
-        base,
-        6,
-        1024,
-        16384,
-      );
+      const cpu = valorNumerico(semente, base, 2, 12, 98, 1);
+      const gpu = valorNumerico(semente, base, 3, 8, 96, 1);
+      const latencia = valorNumerico(semente, base, 4, 0.01, 9.99, 2);
+      const pacotes = valorNumerico(semente, base, 5, 1000, 999999);
+      const memoria = valorNumerico(semente, base, 6, 1024, 16384);
 
       const hash = Math.floor(
-        numeroDeterministico(semente, base, 7) *
-          4294967295,
+        numeroDeterministico(semente, base, 7) * 4294967295,
       )
         .toString(16)
         .toUpperCase()
@@ -227,8 +189,7 @@ function gerarLinhaDestaque(
   );
 
   const identificador = Math.floor(
-    numeroDeterministico(semente, indice, 90) *
-      4294967295,
+    numeroDeterministico(semente, indice, 90) * 4294967295,
   )
     .toString(16)
     .toUpperCase()
@@ -264,60 +225,21 @@ function gerarLinhaEstendida(
         .toString()
         .padStart(4, "0");
 
-      const cpu = valorNumerico(
-        semente,
-        base,
-        2,
-        12,
-        98,
-        1,
-      );
-
-      const gpu = valorNumerico(
-        semente,
-        base,
-        3,
-        8,
-        96,
-        1,
-      );
-
-      const memoria = valorNumerico(
-        semente,
-        base,
-        4,
-        1024,
-        16384,
-      );
-
-      const latencia = valorNumerico(
-        semente,
-        base,
-        5,
-        0.01,
-        9.99,
-        2,
-      );
-
-      const pacotes = valorNumerico(
-        semente,
-        base,
-        6,
-        1000,
-        999999,
-      );
+      const cpu = valorNumerico(semente, base, 2, 12, 98, 1);
+      const gpu = valorNumerico(semente, base, 3, 8, 96, 1);
+      const memoria = valorNumerico(semente, base, 4, 1024, 16384);
+      const latencia = valorNumerico(semente, base, 5, 0.01, 9.99, 2);
+      const pacotes = valorNumerico(semente, base, 6, 1000, 999999);
 
       const hash = Math.floor(
-        numeroDeterministico(semente, base, 7) *
-          4294967295,
+        numeroDeterministico(semente, base, 7) * 4294967295,
       )
         .toString(16)
         .toUpperCase()
         .padStart(8, "0");
 
       const subsistemaIndex = Math.floor(
-        numeroDeterministico(semente, base, 8) *
-          SUBSISTEMAS.length,
+        numeroDeterministico(semente, base, 8) * SUBSISTEMAS.length,
       );
 
       return (
@@ -348,50 +270,31 @@ function gerarLinhaLog(
   indice: number,
   permitirDestaque = false,
 ) {
-  if (
-    permitirDestaque &&
-    indice % INTERVALO_DESTAQUE === 0
-  ) {
+  if (permitirDestaque && indice % INTERVALO_DESTAQUE === 0) {
     return gerarLinhaDestaque(semente, indice);
   }
 
-  if (
-    permitirDestaque &&
-    indice % INTERVALO_LINHA_ESTENDIDA === 3
-  ) {
+  if (permitirDestaque && indice % INTERVALO_LINHA_ESTENDIDA === 3) {
     return gerarLinhaEstendida(semente, indice);
   }
 
   const eventoIndex = Math.floor(
-    numeroDeterministico(semente, indice, 1) *
-      EVENTOS_LOG.length,
+    numeroDeterministico(semente, indice, 1) * EVENTOS_LOG.length,
   );
-
   const estadoIndex = Math.floor(
-    numeroDeterministico(semente, indice, 2) *
-      ESTADOS_LOG.length,
+    numeroDeterministico(semente, indice, 2) * ESTADOS_LOG.length,
   );
-
   const subsistemaIndex = Math.floor(
-    numeroDeterministico(semente, indice, 3) *
-      SUBSISTEMAS.length,
+    numeroDeterministico(semente, indice, 3) * SUBSISTEMAS.length,
   );
 
-  const node = Math.floor(
-    numeroDeterministico(semente, indice, 4) * 9999,
-  )
+  const node = Math.floor(numeroDeterministico(semente, indice, 4) * 9999)
     .toString()
     .padStart(4, "0");
-
-  const thread = Math.floor(
-    numeroDeterministico(semente, indice, 5) * 999,
-  )
+  const thread = Math.floor(numeroDeterministico(semente, indice, 5) * 999)
     .toString()
     .padStart(3, "0");
-
-  const hash = Math.floor(
-    numeroDeterministico(semente, indice, 6) * 4294967295,
-  )
+  const hash = Math.floor(numeroDeterministico(semente, indice, 6) * 4294967295)
     .toString(16)
     .toUpperCase()
     .padStart(8, "0");
@@ -409,7 +312,6 @@ function gerarLinhaLog(
   const voltagem = valorNumerico(semente, indice, 17, 0.8, 1.4, 2);
 
   const ciclo = String(indice).padStart(6, "0");
-
   const horario = obterHorario();
   const subsistema = SUBSISTEMAS[subsistemaIndex];
   const evento = EVENTOS_LOG[eventoIndex];
@@ -417,39 +319,15 @@ function gerarLinhaLog(
 
   switch (indice % 5) {
     case 0:
-      return (
-        `[${horario}] ${subsistema}::${evento} ` +
-        `NODE=${node} STATE=${estado} HASH=${hash}`
-      );
-
+      return `[${horario}] ${subsistema}::${evento} NODE=${node} STATE=${estado} HASH=${hash}`;
     case 1:
-      return (
-        `[${horario}] RESOURCE:: ` +
-        `CPU=${cpu}% GPU=${gpu}% ` +
-        `MEM=${memoria}MB VRAM=${vram}MB`
-      );
-
+      return `[${horario}] RESOURCE:: CPU=${cpu}% GPU=${gpu}% MEM=${memoria}MB VRAM=${vram}MB`;
     case 2:
-      return (
-        `[${horario}] NETWORK:: ` +
-        `PACKETS=${pacotes} LAT=${latencia}MS ` +
-        `CONNECTIONS=${conexoes} ROUTE=${hash.slice(0, 4)}`
-      );
-
+      return `[${horario}] NETWORK:: PACKETS=${pacotes} LAT=${latencia}MS CONNECTIONS=${conexoes} ROUTE=${hash.slice(0, 4)}`;
     case 3:
-      return (
-        `[${horario}] SIGNAL:: ` +
-        `FREQ=${frequencia}MHZ VOLT=${voltagem}V ` +
-        `BUFFER=${buffer}% THREAD=${thread}`
-      );
-
+      return `[${horario}] SIGNAL:: FREQ=${frequencia}MHZ VOLT=${voltagem}V BUFFER=${buffer}% THREAD=${thread}`;
     default:
-      return (
-        `[${horario}] AUDIT:: ` +
-        `SEQ=${ciclo} EVENT=${evento} ` +
-        `TEMP=${temperatura}C CRC=${hash} ` +
-        `ROUTE=${node}`
-      );
+      return `[${horario}] AUDIT:: SEQ=${ciclo} EVENT=${evento} TEMP=${temperatura}C CRC=${hash} ROUTE=${node}`;
   }
 }
 
@@ -472,7 +350,6 @@ function TerminalFluxo({
 }: TerminalFluxoProps) {
   const regiaoRef = useRef<HTMLDivElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
-
   const sequenciaRef = useRef(0);
 
   useEffect(() => {
@@ -484,7 +361,6 @@ function TerminalFluxo({
     let desmontado = false;
     let animando = false;
     let redimensionamentoPendente = false;
-
     let animacaoAtual: Animation | null = null;
 
     const movimentoReduzido = window.matchMedia(
@@ -493,21 +369,15 @@ function TerminalFluxo({
 
     function obterAlturaLinha(elemento: HTMLDivElement) {
       const estilo = window.getComputedStyle(elemento);
-
       return (
-        Number.parseFloat(
-          estilo.getPropertyValue("--terminal-line-height"),
-        ) || 20
+        Number.parseFloat(estilo.getPropertyValue("--terminal-line-height")) ||
+        20
       );
     }
 
     function criarLinha(id: number) {
       const linha = document.createElement("div");
-
-      const destaque =
-        permitirDestaques &&
-        id % INTERVALO_DESTAQUE === 0;
-
+      const destaque = permitirDestaques && id % INTERVALO_DESTAQUE === 0;
       const estendida =
         permitirDestaques &&
         !destaque &&
@@ -520,12 +390,7 @@ function TerminalFluxo({
         ...(estendida ? ["terminal-log-line--extended"] : []),
       ].join(" ");
 
-      linha.textContent = gerarLinhaLog(
-        semente,
-        id,
-        permitirDestaques,
-      );
-
+      linha.textContent = gerarLinhaLog(semente, id, permitirDestaques);
       return linha;
     }
 
@@ -541,7 +406,6 @@ function TerminalFluxo({
       }
 
       const alturaLinha = obterAlturaLinha(regiao);
-
       const quantidadeNecessaria = Math.max(
         1,
         Math.ceil(regiao.clientHeight / alturaLinha) + 1,
@@ -549,7 +413,6 @@ function TerminalFluxo({
 
       while (feed.children.length < quantidadeNecessaria) {
         const id = sequenciaRef.current++;
-
         feed.appendChild(criarLinha(id));
       }
 
@@ -561,7 +424,6 @@ function TerminalFluxo({
     }
 
     feedInicial.style.transform = "translate3d(0, 0, 0)";
-
     ajustarLinhas();
 
     const observador = new ResizeObserver(() => {
@@ -577,7 +439,6 @@ function TerminalFluxo({
       if (animacaoAtual !== animacao) return;
 
       feed.firstElementChild?.remove();
-
       feed.style.transform = "translate3d(0, 0, 0)";
 
       animacao.onfinish = null;
@@ -608,17 +469,12 @@ function TerminalFluxo({
       }
 
       animando = true;
-
       const duracao = intervalo * 0.94;
 
       const animacao = feed.animate(
         [
-          {
-            transform: "translate3d(0, 0, 0)",
-          },
-          {
-            transform: `translate3d(0, -${alturaLinha}px, 0)`,
-          },
+          { transform: "translate3d(0, 0, 0)" },
+          { transform: `translate3d(0, -${alturaLinha}px, 0)` },
         ],
         {
           duration: duracao,
@@ -628,20 +484,15 @@ function TerminalFluxo({
       );
 
       animacaoAtual = animacao;
-
       animacao.onfinish = () => {
         finalizarMovimento(animacao);
       };
     }
 
-    const intervaloLogs = window.setInterval(
-      executarLog,
-      intervalo,
-    );
+    const intervaloLogs = window.setInterval(executarLog, intervalo);
 
     return () => {
       desmontado = true;
-
       window.clearInterval(intervaloLogs);
       observador.disconnect();
 
@@ -654,14 +505,8 @@ function TerminalFluxo({
   }, [intervalo, semente, permitirDestaques]);
 
   return (
-    <div
-      ref={regiaoRef}
-      className={`terminal-region ${classe}`}
-    >
-      <div
-        ref={feedRef}
-        className="terminal-feed"
-      />
+    <div ref={regiaoRef} className={`terminal-region ${classe}`}>
+      <div ref={feedRef} className="terminal-feed" />
     </div>
   );
 }
@@ -702,6 +547,8 @@ function Terminais() {
 export default function Cena() {
   return (
     <div className="rasputin-scene">
+      <Terminais />
+
       <Canvas
         frameloop="never"
         camera={{
@@ -718,8 +565,6 @@ export default function Cena() {
           toneMapping: THREE.ACESFilmicToneMapping,
         }}
       >
-        <color attach="background" args={["#08090A"]} />
-
         <LimitadorQuadros />
 
         <ambientLight intensity={0.22} />
@@ -752,35 +597,32 @@ export default function Cena() {
         </EffectComposer>
       </Canvas>
 
-      <Terminais />
-
       <style jsx global>{`
         .rasputin-scene {
           position: relative;
           width: 100%;
           height: 100%;
           overflow: hidden;
+          background: #08090a;
         }
 
         .rasputin-scene canvas {
-          position: absolute;
-          inset: 0;
-          z-index: 0;
+          position: relative;
+          z-index: 2;
           width: 100%;
           height: 100%;
+          background: transparent;
         }
 
         .terminal-overlay {
           position: absolute;
           inset: 0;
-          z-index: 3;
+          z-index: 1;
 
           overflow: hidden;
           pointer-events: none;
 
           font-family: var(--fonte-base-mono, monospace);
-
-          mix-blend-mode: screen;
         }
 
         .terminal-region {
@@ -803,7 +645,6 @@ export default function Cena() {
           width: 100%;
 
           transform: translate3d(0, 0, 0);
-
           will-change: transform;
         }
 
@@ -860,67 +701,56 @@ export default function Cena() {
 
         .terminal-log-line--extended {
           opacity: 0.94;
-
           color: rgba(233, 183, 102, 0.96);
-
           text-shadow:
             0 0 4px rgba(217, 154, 53, 0.25),
             0 0 10px rgba(217, 154, 53, 0.12);
-
           letter-spacing: 0.012em;
         }
 
         .terminal-log-line--highlight {
           color: rgba(233, 183, 102, 1);
           opacity: 1;
-
           text-shadow:
             0 0 5px rgba(233, 183, 102, 0.36),
             0 0 12px rgba(217, 154, 53, 0.2),
             0 0 22px rgba(217, 154, 53, 0.1);
-
           letter-spacing: 0.012em;
         }
 
         .terminal-main {
           top: 0;
           left: 0;
-
-          z-index: 2;
+          z-index: 1;
 
           width: 95vw;
           height: 100vh;
 
           --terminal-line-height: 22px;
-
           opacity: 0.78;
         }
 
         .terminal-main .terminal-log-line {
           padding-left: 10px;
           padding-right: 10px;
-
           font-size: clamp(11px, 0.78vw, 14px);
           letter-spacing: 0.025em;
         }
 
         .terminal-secondary {
-          z-index: 4;
-
+          z-index: 2;
           box-sizing: border-box;
 
           width: 25vw;
           height: 25vh;
 
           --terminal-line-height: 11px;
-
           opacity: 0.9;
         }
 
         .terminal-secondary .terminal-log-line {
           padding-left: 5px;
           padding-right: 5px;
-
           font-size: clamp(5px, 0.38vw, 7px);
           letter-spacing: 0.01em;
         }
@@ -949,9 +779,7 @@ export default function Cena() {
           .terminal-secondary {
             width: 25vw;
             height: 25vh;
-
             --terminal-line-height: 9px;
-
             opacity: 0.84;
           }
 
@@ -967,6 +795,14 @@ export default function Cena() {
             will-change: auto;
           }
         }
+          .rasputin-scene,
+          .rasputin-scene .terminal-overlay,
+          .rasputin-scene .terminal-region,
+          .rasputin-scene .terminal-feed,
+          .rasputin-scene .terminal-log-line {
+            scroll-snap-align: none;
+            scroll-snap-stop: normal;
+          }
       `}</style>
     </div>
   );

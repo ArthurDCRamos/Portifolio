@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 
 import CabecalhoSite, {
@@ -22,7 +21,8 @@ export default function LayoutDoSite({
 }: PropriedadesLayoutDoSite) {
 
   const classeRolagem = rolagemPorSecoes
-  ? "site-scroll-snap h-svh min-h-0 overflow-x-clip overflow-y-auto": "min-h-shv overlow-x-clip";
+    ? "encarte-rolagem-site h-svh min-h-0 overflow-x-clip overflow-y-auto"
+    : "min-h-svh overflow-x-clip";
 
   return (
     <div className={`relative flex w-full flex-col bg-obsidian text-warm-ash ${classeRolagem}`}>

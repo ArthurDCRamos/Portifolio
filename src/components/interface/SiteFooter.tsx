@@ -8,7 +8,7 @@ import {
 
 export default function RodapeSite() {
   return (
-    <footer className="rodape-site site-snap-section relative z-20 isolate flex min-h-svh w-full items-start bg-obsidian text-warm-ash">
+    <footer className="rodape-site secao-encaixe-site relative z-20 isolate flex min-h-svh w-full items-start bg-obsidian text-warm-ash">
 
       <div className="w-full px-6 pt-16 pb-12 md:px-10 md:pt-20 lg:px-16">
 

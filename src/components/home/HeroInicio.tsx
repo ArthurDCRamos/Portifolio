@@ -17,7 +17,7 @@ export default function HeroInicio() {
   } = dadosHeroInicio;
 
   return (
-    <section className="site-snap-section presentation-section relative isolate overflow-hidden pt-[calc(var(--site-header-h,4.5rem)+0.75rem)]">
+    <section className="secao-encaixe-site presentation-section relative isolate overflow-hidden pt-[calc(var(--site-header-h,4.5rem)+0.75rem)]">
 
       {/* CENA 3D */}
 
@@ -64,14 +64,14 @@ export default function HeroInicio() {
         {/* PAINEL PRINCIPAL */}
 
         <div
-          className="
-            col-span-4
-            md:col-span-5
-            lg:col-span-5
-            row-start-1
-            self-start
-          "
-        >
+  className="
+    col-span-4
+    md:col-span-5
+    lg:col-span-5
+    row-start-1
+    self-start
+  "
+>
 
           <div
             className="

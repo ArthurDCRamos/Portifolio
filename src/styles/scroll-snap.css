@@ -1,20 +1,42 @@
-
 /* =========================================
    SISTEMA GLOBAL DE SCROLL SNAP
 ========================================= */
 
-.site-scroll-snap {
+.encarte-rolagem-site {
   scroll-snap-type: y mandatory;
   overscroll-behavior-y: contain;
 }
 
 /* =========================================
-   PONTOS DE ENCAIXE
+   PONTOS DE ENCAIXE (SEÇÕES E RODAPÉ)
 ========================================= */
 
-.site-snap-section {
+section.secao-encaixe-site,
+footer.secao-encaixe-site,
+.secao-encaixe-site > section {
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+
+/* Impede que linhas, cartões, cenas ou terminais internos virem alvo de snap */
+.secao-encaixe-site :is(
+  li,
+  article,
+  tr,
+  [role="listitem"],
+  [class*="item"],
+  [class*="linha"],
+  [class*="coluna"],
+  [class*="cartao"],
+  [class*="card"],
+  .rasputin-scene,
+  .terminal-overlay,
+  .terminal-region,
+  .terminal-feed,
+  .terminal-log-line
+) {
+  scroll-snap-align: none;
+  scroll-snap-stop: normal;
 }
 
 /* =========================================
@@ -22,7 +44,7 @@
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .site-scroll-snap {
+  .encarte-rolagem-site {
     scroll-snap-type: y proximity;
   }
 }
